@@ -1,0 +1,268 @@
+// The two screens: the list of gardens, and one garden.
+import { TITLE } from '../config.js';
+import { readBoard, COLOURS } from '../core/board.js';
+import { Play } from '../core/play.js';
+import { read } from '../core/marks.js';
+import { openOnes, goOn } from '../core/way.js';
+import { BoardView } from './board-view.js';
+import { overview } from './list.js';
+import { listen, NAMES } from './input.js';
+import { rules, rulesText, CONTROLS, TOUCH, KEYS, SOURCES } from './rules.js';
+import { emit } from './events.js';
+import { hear, heard } from './hear.js';
+import { phraseOf } from './sound.js';
+import { still } from './motion.js';
+
+const app = document.getElementById('app');
+// What the player holds: 'mouse', 'touch' or 'keys'. The keys are written on the buttons, except where there is only touch.
+let by = matchMedia('(pointer: coarse)').matches ? 'touch' : 'mouse';
+const root = document.documentElement; root.classList.toggle('touch', by === 'touch');      // Controls speak of the one in use
+document.addEventListener('pointerdown', ev => { by = ev.pointerType === 'mouse' ? 'mouse' : 'touch'; root.classList.toggle('touch', by === 'touch'); }, true);
+document.addEventListener('keydown', ev => { if (['Shift', 'Control', 'Alt', 'Meta'].includes(ev.key)) return; by = 'keys'; root.classList.remove('touch'); }, true);
+const store = {
+  get(k, or) { try { return JSON.parse(localStorage.getItem('garden:' + k)) ?? or; } catch { return or; } },
+  drop(k) { try { localStorage.removeItem('garden:' + k); } catch { /* as below */ } },
+  set(k, v) { try { localStorage.setItem('garden:' + k, JSON.stringify(v)); } catch { /* private window: play goes on unsaved */ } },
+};
+const settings = { theme: 'auto', breaches: true, sound: true, ...store.get('settings', {}) };
+const saveSettings = () => { store.set('settings', settings); applyTheme(); };
+const applyTheme = () => { if (settings.theme === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = settings.theme; };
+applyTheme(); hear(settings.sound);
+
+const html = s => { const t = document.createElement('template'); t.innerHTML = s.trim(); return t.content.firstElementChild; };
+const get = async p => { const r = await fetch(new URL('../' + p, import.meta.url)); if (!r.ok) throw new Error(p + ': ' + r.status); return r; };
+let levels, leave = () => {};
+const boards = new Map();
+const board = async id => boards.get(id) ?? boards.set(id, readBoard(await (await get(`levels/${id}.txt`)).text())).get(id);
+const isDone = id => (store.get('done', [])).includes(id);
+// How far the player has come. `all` opens every garden; nothing in the game sets it.
+const way = () => { const done = new Set(store.get('done', [])), ids = levels.map(l => l.id), begun = id => !!store.get('board:' + id)?.steps?.length, is = id => done.has(id); return { ids, is, open: store.get('all') ? new Set(ids) : openOnes(ids, is, begun), on: goOn(ids, is, begun, store.get('last')) }; };
+// Begun: some mark stands. Told from the save alone, so that the overview fetches no board.
+const standing = s => { const m = new Map(); for (const p of s?.steps?.slice(0, s.at) ?? []) for (let i = 0; i < p.length; i += 4) m.set(p[i] + ' ' + p[i + 1], p[i + 3]); return [...m.values()].some(v => v); };
+
+// Everything the game says about a broken rule must hold in every case in which it says it.
+const BREACH = {
+  'post-crowded': () => 'The hedge branches at this post.', 'post-missed': () => 'The loop misses this post.', 'ring-short': () => 'The loop misses a post.', 'rings': (_, b) => `The hedge forms ${b.count > 2 ? 'more than one loop' : 'two loops'}.`,
+  'sees-two': n => `This guest sees ${['two', 'three', 'four'][n - 2]} people.`, 'sees-nobody': () => 'This guest sees no one.', 'loner-seen': () => 'This loner sees someone.',
+  'couple-parted': () => 'These two do not see each other.', 'rose-dark': () => 'No guests see each other here.',
+};
+const fault = (B, f, b) => BREACH[b.kind]('person' in b ? B.people[b.person].lines.filter(l => f.view[l] === 1).length : 0, b);
+
+// A gesture is shown once, in the first garden where it helps, one in each garden, and goes when it has been used. index.json may name another garden for one: "show": "couple".
+const KEYHINT = 'Arrows: move. W A S D: hedge. The rest is under Controls.';
+const used = store.get('used', {}), use = (k, n = 1) => { used[k] = (used[k] ?? 0) + n; store.set('used', used); };
+const GESTURES = [['hedge', () => true, 0], ['couple', B => B.people.length > 6, 2], ['empty', B => B.squares > 20, 1], ['colour', B => B.squares > 30, 3]];      // name, where it helps, its line in CONTROLS
+const gestureFor = (B, { id, show }) => { const seen = store.get('shown', {}), k = GESTURES.find(([k, helps]) => !used[k] && (seen[k] ? seen[k] === id : show ? show === k : helps(B))); if (k && k[0] !== 'hedge') store.set('shown', { ...seen, [k[0]]: id }); return k; };
+
+// ---- small drawings for the buttons ----
+const ICON = {
+  undo: '<path class="i-line" d="M12 8L6 14l6 6M6 14h13a6 6 0 0 1 0 12h-3"/>', redo: '<path class="i-line" d="M20 8l6 6l-6 6M26 14H13a6 6 0 0 0 0 12h3"/>',
+  back: '<path class="i-line" d="M19 7L10 16l9 9"/>',
+};
+const icon = k => `<svg class="icon" viewBox="0 0 32 32" aria-hidden="true">${ICON[k]}</svg>`;
+
+// ---- the list ----
+let from = null, blooms = [];                                      // the garden one comes from; what has been solved since the overview was last seen
+async function list() {
+  leave(); leave = () => {}; document.title = TITLE; document.body.className = 'at-list';
+  const { is, open, on } = way(), all = levels.map(l => ({ ...l, state: is(l.id) ? 'solved' : !open.has(l.id) ? 'locked' : standing(store.get('board:' + l.id)) ? 'begun' : 'open', next: l.id === on }));
+  const { page, lay, step, arrive, skip } = overview(TITLE, all), $ = s => page.querySelector(s), link = id => id ? $(`.plans a[href="#/${id}"]`) : null, sheet = settingsBox(() => {}); page.append(sheet);
+  app.replaceChildren(page); lay(); scrollTo(0, 0);
+  const keys = ev => {
+    skip(); if (sheet.open) { if (ev.key === 'Escape') shut(sheet); return; } if (ev.ctrlKey || ev.metaKey || ev.altKey || !/^(Arrow|Home$|End$)/.test(ev.key)) return; ev.preventDefault();
+    const at = document.activeElement.closest('.plans a'), to = at ? step(at, ev.key) : link(from) ?? $('.next a') ?? $('.plans a'); to?.focus({ preventScroll: true }); to?.scrollIntoView({ block: 'nearest' });
+  };
+  document.addEventListener('keydown', keys); addEventListener('resize', lay); addEventListener('pointerdown', skip, true);
+  leave = () => { skip(); document.removeEventListener('keydown', keys); removeEventListener('resize', lay); removeEventListener('pointerdown', skip, true); };
+  // The garden one comes from is in sight; with it, if the screen is high enough, the one to go on with.
+  const a = link(from) ?? $('.next a') ?? $('.plans a'), box = [a, blooms.length ? $('.next a') : null].filter(Boolean).map(e => e.getBoundingClientRect()), top = Math.min(...box.map(b => b.top)), end = Math.max(...box.map(b => b.bottom));
+  if (end > innerHeight - 20) { const [t, e] = end - top < innerHeight - 40 ? [top, end] : [box[0].top, box[0].bottom]; scrollTo(0, (t + e - innerHeight) / 2); }
+  arrive(blooms.splice(0).map(id => all.findIndex(l => l.id === id)).filter(i => i >= 0));
+  if (by === 'keys') a?.focus({ preventScroll: true });
+}
+
+// Settings: the same link at the same place of the screen in the overview and in a garden. A press beside the open sheet meets the link itself, which reaches over the whole screen then, and shuts it.
+const shut = sheet => { sheet.open = false; sheet.firstElementChild.focus({ preventScroll: true }); };
+function settingsBox(changed) {
+  const box = html(`<details class="settings"><summary>Settings</summary><div class="options">
+    ${[['breaches', 'Mark mistakes', 'Shows in red where a rule is broken.'], ['sound', 'Sound']].map(([k, name, more]) => `<label><input type="checkbox" name="${k}" aria-labelledby="set-${k}"${more ? ` aria-describedby="about-${k}"` : ''}><span><span id="set-${k}">${name}</span>${more ? `<small id="about-${k}">${more}</small>` : ''}</span></label>`).join('')}
+    <fieldset><legend>Colours</legend>${[['auto', 'System'], ['light', 'Light'], ['dark', 'Dark']].map(([v, t]) => `<label><input type="radio" name="theme" value="${v}"> ${t}</label>`).join('')}</fieldset>
+    <details class="credits"><summary>Credits</summary><p>${SOURCES}</p></details></div></details>`);
+  for (const k of ['breaches', 'sound']) { const c = box.querySelector(`[name=${k}]`); c.checked = settings[k]; c.onchange = () => { settings[k] = c.checked; saveSettings(); if (k === 'sound') heard(c.checked); changed(); }; }
+  box.querySelectorAll('[name=theme]').forEach(r => { r.checked = r.value === settings.theme; r.onchange = () => { settings.theme = r.value; saveSettings(); }; });
+  return box;
+}
+
+const cap = k => `<kbd aria-hidden="true">${k}</kbd>`;
+
+// What one draws with: hedge, inside, outside; and in a row of their own the colours for drafts.
+const swatch = k => { const name = k ? NAMES[k - 1] : 'Hedge'; return `<button type="button" data-pen="${k ? COLOURS[k - 1] : 0}" aria-pressed="${!k}" title="${name} (${k + 1})"${k > 2 ? ` aria-label="${name}"` : ''}><i></i>${k < 3 ? `<span>${name}</span>` : ''}${cap(k + 1)}</button>`; };
+
+// ---- one garden ----
+async function garden(id) {
+  const n = levels.findIndex(l => l.id === id), level = levels[n];
+  if (!level || !way().open.has(id)) { location.replace('#/'); return; }
+  leave(); from = id; store.set('last', id); store.set('visited', true);
+  const B = await board(id), key = 'board:' + id; let play = new Play(B, store.get(key));
+  if (isDone(id) && play.over) { play = new Play(B); store.drop(key); }      // solved is over: whoever comes again begins anew
+  document.title = `${level.title} – ${TITLE}`; document.body.className = 'at-garden';
+  let shown = null, now = 0;                                       // now: which of several faults the line speaks of
+  const page = html(`<div class="play">
+    <header><a class="back" href="#/">${icon('back')}<span>All gardens</span>${cap('Esc')}</a><div class="what"><h1><span class="no">${n + 1}</span> <span class="name"></span></h1><p class="hard">Difficulty ${level.difficulty} of 10</p></div></header>
+    <div class="stage"><div class="board" tabindex="0" role="application" aria-roledescription="garden" aria-describedby="say read"></div></div>
+    <div class="below"><p class="say" id="say" role="status"></p><p class="read" id="read" role="status"></p><button type="button" class="text one" hidden><span></span>${cap('M')}</button><a class="on" hidden><span></span>${cap('Enter')}</a></div>
+    <div class="pens" role="group" aria-label="Draw with"${B.squares < 16 ? ' hidden' : ''}><div>${[0, 1, 2].map(swatch).join('')}</div><div>${[3, 4, 5, 6].map(swatch).join('')}</div></div>
+    <div class="bar"><button type="button" class="undo" title="Undo (Z)">${icon('undo')}<span>Undo</span>${cap('Z')}</button><button type="button" class="redo" title="Redo (Y)">${icon('redo')}<span>Redo</span>${cap('Y')}</button><button type="button" class="restart">Restart</button></div>
+    <aside aria-label="Rules and controls"></aside></div>`);
+  const $ = s => page.querySelector(s), el = $('.board'), say = $('.say'), aside = $('aside');
+  $('.name').textContent = level.title;
+  const count = k => B.people.filter(p => p.kind === k).length;
+  el.setAttribute('aria-label', `${level.title}. ${B.C} columns, ${B.R} rows. ${count('o')} guests${count('x') ? `, ${count('x')} loners` : ''}${B.roses.length ? `, ${B.roses.length} roses` : ''}. H: rules.`);
+
+  // Two folds of one make. The rules stand open until a garden with the same rules has been solved; what is opened or shut by hand stays so while one is here.
+  const kinds = ['base', ...(count('x') ? ['loner'] : []), ...(B.roses.length ? ['rose'] : [])], met = store.get('met', []), fresh = kinds.filter(k => !met.includes(k)), learning = kinds.some(k => !store.get('known', []).includes(k));
+  const lines = t => t.map(s => `<p>${s}</p>`).join(''), fold = (c, name, text = '') => html(`<details class="fold ${c}"><summary>${name}</summary>${text}</details>`);
+  const ruled = fold('ruled', `Rules${cap('H')}`), how = fold('how', 'Controls', `<div class="for-mouse">${lines(CONTROLS)}<h3>Keyboard</h3>${lines(KEYS)}</div><div class="for-touch">${lines(TOUCH)}</div>`);
+  ruled.append(rules(B)); ruled.open = learning; aside.append(ruled, how);
+  const options = settingsBox(() => draw()); page.append(options);
+  options.addEventListener('toggle', () => { if (!options.open && by !== 'keys') toBoard(); });
+
+  const view = new BoardView(B); el.append(view.svg);
+  page.style.setProperty('--ratio', (B.C * 100 + 2 * view.band) / (B.R * 100 + 2 * view.band)); page.style.setProperty('--across', B.C + view.band / 50);
+
+  let told = '', course = null, quick = false;
+  const gesture = gestureFor(B, level);
+  const hint = () => news && play.empty ? news : by === 'keys' ? (used.keys ? '' : KEYHINT) : gesture && !used[gesture[0]] ? (by === 'touch' ? TOUCH : CONTROLS)[gesture[2]] : '';
+  // ---- what has just happened, told once, at the moment it is first seen ----
+  const line = l => ({ id: l, ids: B.lines.length, a: B.lines[l].a, b: B.lines[l].b });
+  function happened(c, st, way) {
+    const n = Math.max(0, (way?.squares ?? way?.sides ?? [0]).length - 1), q = c.squares.at(-1);
+    if (!quick && c.squares.length) emit('shade', { value: st.marks.squares[q], dir: c.ground.get(q)?.dir ?? [1, 0], n, squares: c.squares });
+    if (c.grown.size || c.gone) emit('hedge', { grown: [...c.grown.values()].map(h => ({ dir: h.dir })), gone: c.gone, n });
+    if (!quick && c.empty > 0) emit('empty', { n });
+    if (!play.done || st !== play) for (const { person, mood, was, lines, had } of c.people) {
+      const first = l => B.lines[l].a === person;
+      if (was === 'found' && first(had[0]) && !(mood === 'found' && lines[0] === had[0])) emit('parted', line(had[0]));
+      if (mood === 'found' && first(lines[0])) emit('couple', line(lines[0]));
+      if (B.people[person].kind === 'x' && (mood !== 'waits' || was === 'hides')) emit('loner', { person, seen: mood === 'hides', peace: mood === 'peace' });
+      if (mood === 'two' || mood === 'nobody') emit('lost', { person, sees: lines.length });
+    }
+  }
+  // The last hedge: it flowers from where it closed, and the couples lift their hats in the order of the garden's own tune.
+  let ending = 0, grownAt = 0;
+  function finish() {
+    const pairs = B.lines.flatMap((l, i) => play.view.view[i] === 1 ? [i] : []), p = phraseOf(B, pairs.map(i => [B.lines[i].a, B.lines[i].b])), closes = Math.round(Math.max(0, grownAt - performance.now())), ms = s => Math.round(closes + s * 1000);
+    const beats = p.beats.map(({ pair, at }) => ({ line: pairs.find(i => B.lines[i].a === pair[0] && B.lines[i].b === pair[1]), at: ms(at) })), meets = ms(p.end), length = Math.min(5000, meets + 1000);
+    emit('finish', { closes, meets, couples: beats.map(b => ({ ...line(b.line), at: b.at })), length });
+    view.finish({ closes, meets, beats }); clearTimeout(ending); ending = setTimeout(() => { ending = 0; }, length);
+  }
+  const skip = () => { if (!ending) return false; clearTimeout(ending); ending = 0; view.skip(); emit('skip'); return true; };
+  const tell = t => { if (say.textContent !== t) say.textContent = t; };
+  function draw() {
+    const st = shown ?? play, faults = settings.breaches ? play.breaches : [];
+    if (now >= faults.length) now = 0;
+    const c = view.draw({ course, quick, now, people: settings.breaches, marks: st.marks, view: st.view, breaches: settings.breaches ? st.breaches : [], done: !shown && play.done });
+    if (c) { grownAt = Math.max(grownAt, performance.now() + c.ms); happened(c, st, course); if (c.closes && !quick) finish(); }
+    course = null; quick = false;
+    if (shown) return;
+    page.classList.toggle('finished', play.done);
+    $('.undo').disabled = !play.canUndo; $('.redo').disabled = !play.canRedo; $('.restart').disabled = !play.steps.length;
+    told = play.done ? 'Solved.' : faults.length ? fault(B, play.view, faults[now]) : '';
+    tell(told || hint()); say.classList.toggle('quiet', !!faults.length);
+    const one = $('.one'), label = faults.length > 1 ? `${now + 1} of ${faults.length}` : '';
+    one.hidden = !label; one.firstElementChild.textContent = label; if (label) one.setAttribute('aria-label', `${label}, show the next`);
+    const go = $('.on'); go.hidden = !play.done;
+    if (play.done) { const { ids, is, open } = way(), left = ids.filter(id => open.has(id) && !is(id)), to = levels.find(l => l.id === (left.find(id => ids.indexOf(id) > n) ?? left[0])) ?? (left.length ? null : levels[n + 1]); go.href = to ? '#/' + to.id : '#/'; go.firstElementChild.textContent = to ? `Next: ${to.title}` : 'All gardens'; }
+  }
+  const changed = () => {
+    now = 0; if (!play.done) { if (play.steps.length) store.set(key, play.save()); else store.drop(key); return draw(); }
+    // Solved. That is remembered for good; the way there is not, and there is nothing to undo.
+    play.forget(); store.drop(key); if (!isDone(id)) { store.set('done', [...store.get('done', []), id]); blooms.push(id); }
+    store.set('known', [...new Set([...store.get('known', []), ...kinds])]); draw();
+  };
+  const act = f => { if (f()) changed(); };
+  // undo and the like: everything at once, for nobody waits to see again what he has seen
+  const back = (name, can, f) => act(() => { if (!can) return false; emit(name); quick = true; return f(); });
+
+  let pen = 0; const take = v => { if ($('.pens').hidden) return; pen = v; page.querySelectorAll('.pens button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.pen === v)); view.hover(null); };
+  page.querySelectorAll('.pens button').forEach(b => { b.onclick = () => take(+b.dataset.pen); });
+  const input = listen({
+    el, view, play, get pen() { return pen; }, byKey: () => by === 'keys',
+    preview(m, way, last) { shown = m && { marks: m, view: read(B, m), breaches: [] }; course = way; quick = !m; if (!last) draw(); else quick = false; },
+    look(i) { if (i === view.looking) return; view.light(i); emit('look', { person: i }); },
+    // the finished garden stays to be looked at: whoever is pressed lifts the hat once more
+    greet(q) { const i = B.personAt[q] ?? -1, l = i < 0 ? undefined : B.people[i].lines.find(l => play.view.view[l] === 1); if (l === undefined || ending) return; view.greet(l); emit('greet', line(l)); },
+    commit(m, way = null) {
+      course = way; if (!play.commit(m)) return draw();
+      const [kind, , , to] = play.steps[play.at - 1]; use(kind === 1 ? to === -1 ? 'empty' : 'hedge' : kind === 2 ? 'couple' : 'colour'); if (by === 'keys') use('keys');
+      changed();
+    },
+    say(t) { if (!play.done) tell(t); },
+    // the square under the cursor, for whoever listens instead of looking
+    read(t) { if (!play.done) tell(told || hint()); $('.read').textContent = t; },
+  });
+
+  const undo = () => back('undo', play.canUndo, () => play.undo()), redo = () => back('redo', play.canRedo, () => play.redo()), one = () => { now++; draw(); };
+  $('.one').onclick = one;
+  // Held, a button or its key goes on: after a moment, then faster. A plain click does it once.
+  let again = 0, held = 0; const cease = () => { clearTimeout(again); again = 0; };
+  const hold = f => { cease(); held = 0; const more = () => { if (++held > 60 * 60) return cease(); f(); again = setTimeout(more, held < 6 ? 150 : 60); }; again = setTimeout(more, 450); };
+  for (const [k, f] of [['.undo', undo], ['.redo', redo]]) { const b = $(k); b.onpointerdown = ev => { if (!ev.button) hold(f); }; b.oncontextmenu = ev => ev.preventDefault(); b.onclick = ev => { if (ev.detail && held) { held = 0; return; } f(); }; }
+  for (const t of ['pointerup', 'pointercancel', 'keyup', 'blur']) addEventListener(t, cease);
+  $('.restart').onclick = () => back('restart', play.steps.length, () => play.restart());
+  page.addEventListener('pointerdown', skip, true);
+  // After a click on a button the keys belong to the garden again; so they do when the button in use has gone. Who walks from button to button by key stays there.
+  const toBoard = () => el.focus({ preventScroll: true });
+  page.addEventListener('click', ev => { const b = ev.target.closest('.undo, .redo, .restart, .one, .pens button'); if (b && (ev.detail > 0 || b.hidden || b.disabled || getComputedStyle(b).visibility === 'hidden')) toBoard(); });
+
+  // Beside the garden the folds have a column of their own, which scrolls. On an upright screen they stand below it, and the page scrolls. The garden gets its height once, when it is opened:
+  // the whole width if there is any way, somewhat less while the rules are being learnt and can thereby be read without scrolling, as long as the squares stay large enough for a finger.
+  const stacked = () => getComputedStyle(page).getPropertyValue('--stacked').trim() === '1', text = ruled.querySelector('.rules div');
+  if (fresh.length) store.set('met', [...new Set([...met, ...kinds])]);
+  let news = '';                                                   // a rule that is new here and is not in sight
+  function layStage() {
+    if (!stacked()) return page.style.removeProperty('--stage');
+    const was = ruled.open, high = e => e.getBoundingClientRect().height, rows = B.R + view.band / 50, cols = B.C + view.band / 50, whole = Math.min(page.clientWidth, cols * 150) / cols * rows;
+    ruled.open = learning; const fixed = high($('header')) + high($('.pens')) + high($('.bar')) + high($('.below')), one = high(how.firstElementChild) + 2, room = innerHeight - fixed, open = room - one - (learning ? high(text) + 2 : one + 10); ruled.open = was;
+    const full = Math.min(whole, room), h = full <= open || open / rows < 40 ? full : open; page.style.setProperty('--stage', Math.floor(h + Math.max(0, Math.min(28, (h <= open ? open : room) - h))) + 'px');
+  }
+  // Pressed with the mouse, a fold gives the keys back to the garden; in the column it is brought into sight whole.
+  for (const d of [ruled, how]) { d.firstElementChild.addEventListener('click', ev => { if (ev.detail) toBoard(); }); d.addEventListener('toggle', () => { if (d.open && laid && !stacked()) d.scrollIntoView({ block: 'nearest' }); }); }
+  let laid = false; requestAnimationFrame(() => setTimeout(() => { laid = true; }));
+
+  const keys = ev => {
+    if (!['Shift', 'Control', 'Alt', 'Meta'].includes(ev.key) && skip() && ev.key === 'Enter' && !still() && !ev.target.closest?.('a')) { ev.preventDefault(); return; }
+    if (options.open) { if (ev.key === 'Escape') shut(options); return; }
+    if (ev.target.closest?.('input') || ev.target.closest?.('summary') && /^( |Enter)$/.test(ev.key)) return;
+    const k = ev.key.toLowerCase(), mod = ev.ctrlKey || ev.metaKey;
+    if (k === 'enter' && play.done && !ev.repeat && !ev.defaultPrevented && !ev.target.closest('a, button')) return $('.on').click();
+    if ((k === 'z' || k === 'y') && !ev.altKey) { ev.preventDefault(); if (ev.repeat) return; const f = k === 'y' || ev.shiftKey ? redo : undo; f(); hold(f); }
+    else if (mod || ev.altKey) return;
+    else if (/^[1-7]$/.test(k)) { if (!play.done) take([0, ...COLOURS][k - 1]); }
+    else if (k === 'm') { if (!$('.one').hidden) one(); }
+    else if (k === 'h' || k === '?') ruled.open = !ruled.open;
+    else if (k === 'escape') location.hash = '#/';
+    // The board's own keys work wherever the focus is, except that moving and Space belong to what has it: rules being read, a button.
+    else if (!el.contains(ev.target) && (/^[cwasd]$/.test(k) || ev.target === document.body && /^arrow|^ $|^enter$/.test(k))) { input.key(ev); toBoard(); }
+  };
+  document.addEventListener('keydown', keys);
+  // Once in a long while somebody does something small, and only while the hand is at rest.
+  let idle, touched = 0; const rest = () => { touched = performance.now(); }, later = () => { idle = setTimeout(() => {
+    const who = B.people.map((_, i) => i).filter(i => ['waits', 'peace'].includes(view.personEls[i].dataset.mood));
+    if (who.length && !document.hidden && !play.done && performance.now() - touched > 5000) view.fidget(who[Math.floor(Math.random() * who.length)]);
+    later();
+  }, 25000 + Math.random() * 30000); };
+  page.addEventListener('pointermove', rest, { passive: true }); later();
+
+  leave = () => { cease(); for (const t of ['pointerup', 'pointercancel', 'keyup', 'blur']) removeEventListener(t, cease); clearTimeout(idle); clearTimeout(ending); ending = 0; emit('leave'); removeEventListener('resize', layStage); document.removeEventListener('keydown', keys); input.stop(); };
+  app.replaceChildren(page); scrollTo(0, 0); layStage(); addEventListener('resize', layStage);
+  if (fresh.length && !fresh.includes('base') && text.getBoundingClientRect().bottom > innerHeight) news = fresh.includes('rose') ? rulesText(B).at(-1) : 'Loners see no one.';
+  draw(); emit('open', { garden: id, board: B, ids: B.lines.length, couples: count('o') / 2 });
+  toBoard();
+}
+
+const go = () => { const id = decodeURIComponent(location.hash.replace(/^#\/?/, '')); // The first visit begins in the first garden, not on the list.
+  if (!id && !store.get('visited') && !store.get('met', []).length && levels.length) { location.replace('#/' + levels[0].id); return; }
+  return (id ? garden(id) : list()).catch(fail); };
+const fail = e => { console.error(e); app.replaceChildren(html('<p class="fail">The gardens could not be fetched. <a href="">Try again</a></p>')); };
+try { levels = await (await get('levels/index.json')).json(); addEventListener('hashchange', go); await go(); } catch (e) { fail(e); }

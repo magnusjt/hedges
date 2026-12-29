@@ -1,0 +1,107 @@
+[
+ {
+  "id": "first-arrivals",
+  "title": "First arrivals",
+  "difficulty": 1
+ },
+ {
+  "id": "room-for-one-more",
+  "title": "Room for one more",
+  "difficulty": 1
+ },
+ {
+  "id": "separate-tables",
+  "title": "Separate tables",
+  "difficulty": 2
+ },
+ {
+  "id": "group-photograph",
+  "title": "Group photograph",
+  "difficulty": 2
+ },
+ {
+  "id": "only-two-came",
+  "title": "Only two came",
+  "difficulty": 2
+ },
+ {
+  "id": "the-last-seat",
+  "title": "The last seat",
+  "difficulty": 3
+ },
+ {
+  "id": "wallflowers",
+  "title": "Wallflowers",
+  "difficulty": 3
+ },
+ {
+  "id": "two-parasols",
+  "title": "Two parasols",
+  "difficulty": 4
+ },
+ {
+  "id": "fours",
+  "title": "Fourteen guests",
+  "difficulty": 4
+ },
+ {
+  "id": "the-front-row",
+  "title": "The front row",
+  "difficulty": 5
+ },
+ {
+  "id": "pinwheel",
+  "title": "The pinwheel",
+  "difficulty": 4
+ },
+ {
+  "id": "tea-for-twelve",
+  "title": "Pass the sugar",
+  "difficulty": 5
+ },
+ {
+  "id": "the-long-way-round",
+  "title": "The long way round",
+  "difficulty": 6
+ },
+ {
+  "id": "bandstand",
+  "title": "The bandstand",
+  "difficulty": 7
+ },
+ {
+  "id": "round-dance",
+  "title": "Round dance",
+  "difficulty": 8
+ },
+ {
+  "id": "longways",
+  "title": "Longways",
+  "difficulty": 8
+ },
+ {
+  "id": "across-the-lawn",
+  "title": "Across the lawn",
+  "difficulty": 7
+ },
+ {
+  "id": "window-seats",
+  "title": "Window seats",
+  "difficulty": 6
+ },
+ {
+  "id": "quadrille",
+  "title": "Quadrille",
+  "difficulty": 9
+ },
+ {
+  "id": "nine-at-table",
+  "title": "Nine at table",
+  "difficulty": 8
+ },
+ {
+  "id": "the-empty-chair",
+  "title": "The empty chair",
+  "difficulty": 9
+ }
+]
