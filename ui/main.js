@@ -24,7 +24,7 @@ const store = {
   drop(k) { try { localStorage.removeItem('garden:' + k); } catch { /* as below */ } },
   set(k, v) { try { localStorage.setItem('garden:' + k, JSON.stringify(v)); } catch { /* private window: play goes on unsaved */ } },
 };
-const settings = { theme: 'auto', breaches: true, sound: true, ...store.get('settings', {}) };
+const settings = { theme: 'dark', breaches: true, sound: true, ...store.get('settings', {}) };
 const saveSettings = () => { store.set('settings', settings); applyTheme(); };
 const applyTheme = () => { if (settings.theme === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = settings.theme; };
 applyTheme(); hear(settings.sound);
