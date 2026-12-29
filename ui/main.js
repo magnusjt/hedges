@@ -102,7 +102,7 @@ const swatch = k => { const name = k ? NAMES[k - 1] : 'Hedge'; return `<button t
 async function garden(id) {
   const n = levels.findIndex(l => l.id === id), level = levels[n];
   if (!level || !way().open.has(id)) { location.replace('#/'); return; }
-  leave(); from = id; store.set('last', id); store.set('visited', true);
+  leave(); from = id; store.set('last', id);
   const B = await board(id), key = 'board:' + id; let play = new Play(B, store.get(key));
   if (isDone(id) && play.over) { play = new Play(B); store.drop(key); }      // solved is over: whoever comes again begins anew
   document.title = `${level.title} – ${TITLE}`; document.body.className = 'at-garden';
@@ -261,8 +261,6 @@ async function garden(id) {
   toBoard();
 }
 
-const go = () => { const id = decodeURIComponent(location.hash.replace(/^#\/?/, '')); // The first visit begins in the first garden, not on the list.
-  if (!id && !store.get('visited') && !store.get('met', []).length && levels.length) { location.replace('#/' + levels[0].id); return; }
-  return (id ? garden(id) : list()).catch(fail); };
+const go = () => { const id = decodeURIComponent(location.hash.replace(/^#\/?/, '')); return (id ? garden(id) : list()).catch(fail); };
 const fail = e => { console.error(e); app.replaceChildren(html('<p class="fail">The gardens could not be fetched. <a href="">Try again</a></p>')); };
 try { levels = await (await get('levels/index.json')).json(); addEventListener('hashchange', go); await go(); } catch (e) { fail(e); }
