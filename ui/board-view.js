@@ -26,8 +26,8 @@ export class BoardView {
       <g class="squares">${squares}</g><g class="covers"></g>
       <g class="hover"></g>
       <g class="grid">${B.sides.map(s => `<path d="${line(s)}"/>`).join('')}</g>
-      <g class="light"></g><g class="posts"></g>
-      <g class="h-shadow" transform="translate(5 8)"></g><g class="h-mass"></g><g class="h-dark"></g><g class="h-lit"></g><g class="h-light"></g><g class="going"></g>
+      <g class="light"></g>
+      <g class="h-shadow" transform="translate(5 8)"></g><g class="h-mass"></g><g class="h-dark"></g><g class="h-lit"></g><g class="h-light"></g><g class="going"></g><g class="posts"></g>
       <g class="crosses"></g>${roses}<g class="people">${people}</g><g class="looks"></g><g class="pull"></g><g class="blossoms"></g><g class="alarm"></g><g class="cursor"></g></g><g class="rein"></g><g class="loupe"></g>`;
     const $ = k => svg.querySelector('.' + k);
     this.g = Object.fromEntries(['covers', 'hover', 'light', 'looks', 'pull', 'rein', 'posts', 'going', 'crosses', 'blossoms', 'alarm', 'cursor', 'loupe', ...LAYERS].map(k => [k, $(k)]));
