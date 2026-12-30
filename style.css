@@ -129,12 +129,14 @@ kbd { flex: none; font: 600 11px/1 ui-monospace, Consolas, Menlo, monospace; col
 .one { flex: none; color: var(--ink); } .one[hidden] { display: none; } .one { width: 5.2rem; } .one span::after { content: ""; display: inline-block; width: .38em; height: .38em; margin: 0 0 .12em .4em; border: solid; border-width: 2px 2px 0 0; transform: rotate(45deg); } .say.quiet { flex: 1; }
 /* read aloud, not shown: whoever looks sees the square itself */
 .read { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.say { color: var(--soft); font-size: .95rem; } .say.quiet { color: var(--accent); } :is(.finished, .again) .say { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-/* Solved: a section of its own, with a strip of hedge that comes into flower with the garden, how far one has come, and the way on. When the garden is finished it stands where the tools were;
-   whoever opens a solved garden again finds it under the tools until the first mark. `.say` says "Solved." to those who listen. */
-.won { display: none; } :is(.finished, .again) .won { display: grid; grid-template-columns: 1fr auto; align-items: baseline; width: 100%; text-align: left; }
-.play:is(.finished, .again) .below { height: auto; flex-direction: column; align-items: stretch; justify-content: center; gap: .9rem; box-sizing: border-box; width: calc(100% - 32px); max-width: 420px; margin: 4px auto 16px; padding: 14px 18px 18px; background: var(--paper); border: 1px solid var(--hair); border-radius: 5px; } .play.finished .below { align-self: start; }
-.bloom { font-size: 2rem; line-height: 1.1; letter-spacing: -.01em; } .garland { grid-column: 1 / 3; display: block; width: 100%; margin: .35rem 0 0; overflow: visible; } .tally { color: var(--soft); font-size: .95rem; } :is(.finished, .again) .on { justify-content: center; } .again .on kbd { display: none; }
+.say { color: var(--soft); font-size: .95rem; } .say.quiet { color: var(--accent); } .finished .say { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* Solved: a section of its own, with a strip of hedge that comes into flower with the garden, how far one has come, and the way on. It stands where the tools were,
+   and where they will be when a solved garden is opened, until it is played again. `.say` says "Solved." to those who listen. */
+.won { display: none; } .finished .won { display: grid; grid-template-columns: auto 1fr auto; column-gap: .8rem; align-items: baseline; width: 100%; text-align: left; }
+.play.finished .below { height: auto; flex-direction: column; align-items: stretch; justify-content: center; gap: .9rem; box-sizing: border-box; width: calc(100% - 32px); max-width: 420px; margin: 4px auto 16px; padding: 14px 18px 18px; background: var(--paper); border: 1px solid var(--hair); border-radius: 5px; } .play.finished .below { align-self: start; }
+.bloom { font-size: 2rem; line-height: 40px; letter-spacing: -.01em; } .garland { grid-column: 1 / 4; display: block; width: 100%; margin: .85rem 0 0; overflow: visible; } .tally { color: var(--soft); font-size: .95rem; white-space: nowrap; } .finished .on { justify-content: center; } .resting .on kbd { display: none; } .replay { min-height: 40px; padding: 0 .8rem; border: 1px solid var(--hair); border-radius: 3px; background: none; color: inherit; font: inherit; font-size: .95rem; line-height: 1; white-space: nowrap; cursor: pointer; grid-column: 3; align-self: center; }
+.before { display: inline-block; font-size: .95rem; } .before[hidden] { display: none; } .before svg { width: 16px; height: 16px; margin-right: .3rem; vertical-align: -3px; }
+.resting .won, .resting .won * { animation: none !important; }      /* it grew when the garden was solved */
 .sprout > g { transform-origin: 0 0; } .garland .blossom { transform-box: fill-box; transform-origin: center; }
 .on { min-height: 44px; display: inline-flex; align-items: center; padding: 0 1.1rem; background: var(--ink); color: var(--page); text-decoration: none; border-radius: 3px; } .on[hidden] { display: none; }
 /* What one draws with, the draft colours, undo and restart: three rows of one width, with the same edges, gaps and frames. */
@@ -165,16 +167,16 @@ aside { container-type: inline-size; grid-area: rules; width: 100%; max-width: 6
   /* One column beside the garden holds all there is to read and to press, and the folds open in it. So the garden has the whole height and never moves. */
   :root { --side: clamp(324px, 100vw - 100dvh - 32px, 440px); --room: min(100vw - var(--side) - 44px, 100dvh - 12px); --top: 16px; --right: calc((100vw - var(--room) - var(--side) - 20px) / 2); }
   .play { --stacked: 0; height: 100dvh; overflow: hidden; align-content: stretch; grid-template: auto auto 52px minmax(62px, auto) minmax(0, 1fr) / var(--room) var(--side); grid-template-areas: "stage head" "stage pens" "stage bar" "stage below" "stage rules"; justify-content: center; column-gap: 20px; }
-  .play header { flex-wrap: wrap; padding: 16px 0 26px; gap: 0; } .what { order: 5; flex: 1 0 100%; display: block; } .play h1 { font-size: 1.7rem; line-height: 1.2; } .play .back { margin-left: -8px; }
+  .play header { flex-wrap: wrap; padding: 16px 0 26px; gap: 0; } .what { order: 5; flex: 1 0 100%; display: block; } .play .hard { display: inline-block; margin-right: .7rem; } .play h1 { font-size: 1.7rem; line-height: 1.2; } .play .back { margin-left: -8px; }
   .pens, .bar { max-width: none; padding: 0; } .pens { padding-bottom: 14px; }
   .play .below { position: relative; justify-content: flex-start; text-align: left; padding: 4px 0; height: 62px; } .play .one { margin-left: auto; }
-  .play:is(.finished, .again) .below { width: 100%; max-width: none; margin: 0 0 20px; }
+  .play.finished .below { width: 100%; max-width: none; margin: 0 0 20px; }
   .play aside { overflow-y: auto; overscroll-behavior: contain; padding: 0 2px 16px 0; }
 }
 @media (max-width: 719px) { .items { margin-top: .4rem; gap: 1rem; } .below:has(.one:not([hidden])) { gap: .6rem; } .say { font-size: .88rem; line-height: 1.2; } }
 @media (max-width: 359px) { .pens button { font-size: .88rem; gap: 4px; } .pens div:first-child i { width: 18px; height: 18px; } .say { font-size: .8rem; line-height: 1.15; } }
 /* no room for the title between the two links: it has its own line, the same for every garden */
-@media (max-width: 559px) { .play header { flex-wrap: wrap; } .what { order: 5; flex: 1 0 100%; justify-content: space-between; padding: 0 8px; margin-right: calc(-4.6rem - var(--right) + 8px); } .hard { font-size: .85rem; } }
+@media (max-width: 559px) { .what .hard { margin-left: auto; } .play header { flex-wrap: wrap; } .what { order: 5; flex: 1 0 100%; justify-content: space-between; padding: 0 8px; margin-right: calc(-4.6rem - var(--right) + 8px); } .hard { font-size: .85rem; } }
 /* a phone on its side */
 @media (max-height: 520px) and (min-width: 560px) {
   .play { --stacked: 0; height: 100dvh; overflow: hidden; align-content: stretch; grid-template: auto auto 46px minmax(64px, auto) minmax(0, 1fr) / minmax(0, 1fr) 224px; grid-template-areas: "stage head" "stage pens" "stage bar" "stage below" "stage rules"; } .play aside { overflow-y: auto; overscroll-behavior: contain; padding: 0 8px 8px; }
@@ -182,8 +184,10 @@ aside { container-type: inline-size; grid-area: rules; width: 100%; max-width: 6
   .play header { padding: 2px 8px 10px 0; gap: 0; font-size: .9rem; flex-wrap: wrap; } .what { order: 5; flex: 1 0 100%; padding-left: 10px; gap: 0 .6rem; } .play h1 { font-size: 1rem; } .hard { font-size: .8rem; } .pens, .bar { padding: 0 8px; } .pens { padding-bottom: 6px; } .pens > div, .pens > div + div, .bar { gap: 4px; } .pens > div + div { margin-top: 4px; } .pens button, .bar button { height: 40px; padding: 0 2px; gap: 3px; font-size: .78rem; } .pens div + div button { height: 32px; } .pens i { width: 15px; height: 15px; } .bar .icon { width: 17px; } .below { flex-flow: row wrap; gap: 0 .6rem; padding: 0 8px; height: 64px; align-content: start; } .say { font-size: .85rem; line-height: 1.2; } .say.quiet { flex: 1 0 100%; }
 }
 
-@media (max-width: 359px), (max-height: 520px) and (min-width: 560px) { .bloom { font-size: 1.5rem; } .tally { font-size: .85rem; } .play:is(.finished, .again) .below { gap: .6rem; padding: 8px 12px 12px; } :is(.finished, .again) .on { padding: 0 .7rem; font-size: .92rem; } }
-@media (max-height: 520px) and (min-width: 560px) { .play:is(.finished, .again) .below { width: calc(100% - 16px); margin: 0 8px 8px; } .again .garland { display: none; } .play.again .below { gap: .3rem; padding: 4px 10px 8px; } .again .on { min-height: 36px; } }
+/* a narrow header: the flower alone, in the gap behind the title, where it takes no room */
+@media (max-width: 559px), (max-height: 520px) and (min-width: 560px) { .play .what { column-gap: 1rem; } .before { display: block; position: relative; left: 3px; align-self: center; height: 13px; width: 13px; margin: 0 -13px 0 -1rem; } .before svg { display: block; width: 13px; height: 13px; margin: 0; } .before span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .what .hard { order: 1; } }
+@media (max-width: 359px), (max-height: 520px) and (min-width: 560px) { .bloom { font-size: 1.5rem; } .tally { font-size: .85rem; } .play.finished .below { gap: .6rem; padding: 8px 12px 12px; } .finished .on { padding: 0 .7rem; font-size: .92rem; } }
+@media (max-height: 520px) and (min-width: 560px) { .play.finished .below { width: calc(100% - 16px); margin: 0 8px 8px; } .replay { padding: 0 .55rem; font-size: .85rem; } .finished .tally { display: none; } .finished .won { column-gap: .3rem; } .garland { margin-top: .5rem; } }
 @media (prefers-reduced-motion: no-preference) {
   .finished .bloom, .finished .tally { animation: arrive .5s calc(var(--closes, 0ms) + 150ms) both ease-out; } .finished .tally { animation-delay: calc(var(--closes, 0ms) + 1300ms); }
   .finished .sprout > g { animation: sprout .17s calc(var(--closes, 0ms) + 350ms + var(--i) * 150ms) both linear; } .finished .garland .blossom { animation: open .3s calc(var(--closes, 0ms) + 850ms + var(--i) * 45ms) both ease-out; }

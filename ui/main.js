@@ -12,8 +12,7 @@ import { hints, hintsFor } from './hints.js';
 import { emit } from './events.js';
 import { hear, heard } from './hear.js';
 import { phraseOf } from './sound.js';
-import { still } from './motion.js';
-import { garland } from './art.js';
+import { blossom, garland } from './art.js';
 
 const app = document.getElementById('app');
 // What the player holds: 'mouse', 'touch' or 'keys'. The keys are written on the buttons, except where there is only touch.
@@ -107,12 +106,13 @@ async function garden(id) {
   leave(); from = id; store.set('last', id);
   const B = await board(id), key = 'board:' + id; let play = new Play(B, store.get(key));
   if (isDone(id) && play.over) { play = new Play(B); store.drop(key); }      // solved is over: whoever comes again begins anew
+  let resting = isDone(id) && play.empty;                          // solved, and not yet being played again: the garden is empty, and the section stands where the tools will be
   document.title = `${level.title} – ${TITLE}`; document.body.className = 'at-garden';
   let shown = null, now = 0;                                       // now: which of several faults the line speaks of
   const page = html(`<div class="play">
-    <header><a class="back" href="#/">${icon('back')}<span>All gardens</span>${cap('Esc')}</a><div class="what"><h1><span class="no">${n + 1}</span> <span class="name"></span></h1><p class="hard">Difficulty ${level.difficulty} of 10</p></div></header>
+    <header><a class="back" href="#/">${icon('back')}<span>All gardens</span>${cap('Esc')}</a><div class="what"><h1><span class="no">${n + 1}</span> <span class="name"></span></h1><p class="hard">Difficulty ${level.difficulty} of 10</p><p class="before" hidden><svg viewBox="-9 -9 18 18" aria-hidden="true"><g class="blossom">${blossom(0, 0, 6)}</g></svg><span>Solved</span></p></div></header>
     <div class="stage"><div class="board" tabindex="0" role="application" aria-roledescription="garden" aria-describedby="say read"></div></div>
-    <div class="below"><div class="won" aria-hidden="true"><p class="bloom">Solved</p><p class="tally"></p>${garland()}</div><p class="say" id="say" role="status"></p><p class="read" id="read" role="status"></p><button type="button" class="text one" hidden><span></span>${cap('M')}</button><a class="on" hidden><span></span>${cap('Enter')}</a></div>
+    <div class="below"><div class="won"><p class="bloom" aria-hidden="true">Solved</p><p class="tally"></p><button type="button" class="replay">Play again</button>${garland()}</div><p class="say" id="say" role="status"></p><p class="read" id="read" role="status"></p><button type="button" class="text one" hidden><span></span>${cap('M')}</button><a class="on" hidden><span></span>${cap('Enter')}</a></div>
     <div class="pens" role="group" aria-label="Draw with"><div>${[0, 1, 2].map(swatch).join('')}</div><div>${[3, 4, 5, 6].map(swatch).join('')}</div></div>
     <div class="bar"><button type="button" class="undo" title="Undo (Z)">${icon('undo')}<span>Undo</span>${cap('Z')}</button><button type="button" class="redo" title="Redo (Y)">${icon('redo')}<span>Redo</span>${cap('Y')}</button><button type="button" class="restart">Restart</button></div>
     <aside aria-label="Rules, controls and hints"></aside></div>`);
@@ -160,6 +160,7 @@ async function garden(id) {
     emit('finish', { closes, meets, couples: beats.map(b => ({ ...line(b.line), at: b.at })), length });
     page.style.setProperty('--closes', closes + 'ms'); view.finish({ closes, meets, beats }); clearTimeout(ending); ending = setTimeout(() => { ending = 0; }, length);
   }
+  // Nothing cuts the ending short but Play again, and leaving.
   const skip = () => { if (!ending) return false; clearTimeout(ending); ending = 0; view.skip(); $('.won').getAnimations({ subtree: true }).forEach(a => a.finish()); emit('skip'); return true; };
   const tell = t => { if (say.textContent !== t) say.textContent = t; };
   function draw() {
@@ -169,15 +170,15 @@ async function garden(id) {
     if (c) { grownAt = Math.max(grownAt, performance.now() + c.ms); happened(c, st, course); if (c.closes && !quick) finish(); }
     course = null; quick = false;
     if (shown) return;
-    // Solved before and nothing drawn since: the garden is empty and ready, and the section still says that it is solved.
-    const again = !play.done && isDone(id) && play.empty; page.classList.toggle('finished', play.done); page.classList.toggle('again', again);
+    if (!play.empty) resting = false;
+    const over = play.done || resting; page.classList.toggle('finished', over); page.classList.toggle('resting', resting); $('.before').hidden = over || !isDone(id);      // played again: that it was solved stands by the title
     $('.undo').disabled = !play.canUndo; $('.redo').disabled = !play.canRedo; $('.restart').disabled = !play.steps.length;
-    told = play.done || again ? 'Solved.' : faults.length ? fault(B, play.view, faults[now]) : '';
+    told = over ? 'Solved.' : faults.length ? fault(B, play.view, faults[now]) : '';
     tell(told || hint()); say.classList.toggle('quiet', !!faults.length);
     const one = $('.one'), label = faults.length > 1 ? `${now + 1} of ${faults.length}` : '';
     one.hidden = !label; one.firstElementChild.textContent = label; if (label) one.setAttribute('aria-label', `${label}, show the next`);
-    const go = $('a.on'); go.hidden = !play.done && !again;
-    if (play.done || again) { const { ids, is, open } = way(); $('.tally').textContent = `${ids.filter(is).length} of ${ids.length}`; const left = ids.filter(id => open.has(id) && !is(id)), to = levels.find(l => l.id === (left.find(id => ids.indexOf(id) > n) ?? left[0])) ?? (left.length ? null : levels[n + 1]); go.href = to ? '#/' + to.id : '#/'; go.firstElementChild.textContent = to ? `Next: ${to.title}` : 'All gardens'; }
+    const go = $('a.on'); go.hidden = !over;
+    if (over) { const { ids, is, open } = way(); $('.tally').textContent = `${ids.filter(is).length} of ${ids.length}`; const left = ids.filter(id => open.has(id) && !is(id)), to = levels.find(l => l.id === (left.find(id => ids.indexOf(id) > n) ?? left[0])) ?? (left.length ? null : levels[n + 1]); go.href = to ? '#/' + to.id : '#/'; go.firstElementChild.textContent = to ? `Next: ${to.title}` : 'All gardens'; }
   }
   const changed = () => {
     now = 0; if (!play.done) { if (play.steps.length) store.set(key, play.save()); else store.drop(key); return draw(); }
@@ -215,10 +216,10 @@ async function garden(id) {
   for (const [k, f] of [['.undo', undo], ['.redo', redo]]) { const b = $(k); b.onpointerdown = ev => { if (!ev.button) hold(f); }; b.oncontextmenu = ev => ev.preventDefault(); b.onclick = ev => { if (ev.detail && held) { held = 0; return; } f(); }; }
   for (const t of ['pointerup', 'pointercancel', 'keyup', 'blur']) addEventListener(t, cease);
   $('.restart').onclick = () => back('restart', play.steps.length, () => play.restart());
-  page.addEventListener('pointerdown', skip, true);
+  $('.replay').onclick = () => { skip(); resting = false; if (play.done) back('restart', true, () => play.restart()); else draw(); };
   // After a click on a button the keys belong to the garden again; so they do when the button in use has gone. Who walks from button to button by key stays there.
   const toBoard = () => el.focus({ preventScroll: true });
-  page.addEventListener('click', ev => { const b = ev.target.closest('.undo, .redo, .restart, .one, .pens button'); if (b && (ev.detail > 0 || b.hidden || b.disabled || getComputedStyle(b).visibility === 'hidden')) toBoard(); });
+  page.addEventListener('click', ev => { const b = ev.target.closest('.undo, .redo, .restart, .replay, .one, .pens button'); if (b && (ev.detail > 0 || b.hidden || b.disabled || getComputedStyle(b).visibility === 'hidden')) toBoard(); });
 
   // Beside the garden the folds have a column of their own, which scrolls. On an upright screen they stand below it, and the page scrolls. The garden gets its height once, when it is opened:
   // the whole width if there is any way, somewhat less while the rules are being learnt and can thereby be read without scrolling, as long as the squares stay large enough for a finger.
@@ -227,9 +228,9 @@ async function garden(id) {
   let news = '';                                                   // a rule that is new here and is not in sight
   function layStage() {
     if (!stacked()) return page.style.removeProperty('--stage');
-    const again = page.classList.contains('again'); page.classList.remove('again');      // the garden is as large as if it had never been solved
+    const over = page.classList.contains('finished'); page.classList.remove('finished');      // the garden is as large as while it is played
     const was = ruled.open, high = e => e.getBoundingClientRect().height, rows = B.R + view.band / 50, cols = B.C + view.band / 50, whole = Math.min(page.clientWidth, cols * 150) / cols * rows;
-    ruled.open = learning; const fixed = high($('header')) + high($('.pens')) + high($('.bar')) + high($('.below')), one = high(how.firstElementChild) + 2, room = innerHeight - fixed, all = room - one - (learning ? high(text) + 12 : one + 10), first = learning ? room - one - high(text.firstElementChild) - 12 : all, open = all / rows < 40 && !store.get('known', []).length ? first : all; ruled.open = was; page.classList.toggle('again', again);      // before anything is solved at least the first rule is in sight
+    ruled.open = learning; const fixed = high($('header')) + high($('.pens')) + high($('.bar')) + high($('.below')), one = high(how.firstElementChild) + 2, room = innerHeight - fixed, all = room - one - (learning ? high(text) + 12 : one + 10), first = learning ? room - one - high(text.firstElementChild) - 12 : all, open = all / rows < 40 && !store.get('known', []).length ? first : all; ruled.open = was; page.classList.toggle('finished', over);      // before anything is solved at least the first rule is in sight
     const full = Math.min(whole, room), h = full <= open || open / rows < 40 ? full : open; page.style.setProperty('--stage', Math.floor(h + Math.max(0, Math.min(28, (h <= open ? open : room) - h))) + 'px');
   }
   // Pressed with the mouse, a fold gives the keys back to the garden; in the column it is brought into sight whole.
@@ -237,7 +238,6 @@ async function garden(id) {
   let laid = false; requestAnimationFrame(() => setTimeout(() => { laid = true; }));
 
   const keys = ev => {
-    if (!['Shift', 'Control', 'Alt', 'Meta'].includes(ev.key) && skip() && ev.key === 'Enter' && !still() && !ev.target.closest?.('a')) { ev.preventDefault(); return; }
     if (options.open) { if (ev.key === 'Escape') shut(options); return; }
     if (ev.target.closest?.('input') || ev.target.closest?.('summary') && /^( |Enter)$/.test(ev.key)) return;
     const k = ev.key.toLowerCase(), mod = ev.ctrlKey || ev.metaKey;
