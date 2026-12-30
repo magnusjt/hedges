@@ -180,7 +180,7 @@ async function garden(id) {
     };
     show(0);
   }
-  guide.addEventListener('click', ev => { if (ev.target === guide && !guide.classList.contains('first') || ev.target.closest('.close')) { known(); guide.close(); } });      // the sheet itself is only met beside its contents: the shaded garden
+  guide.addEventListener('click', ev => { if (ev.target === guide && guide.classList.contains('tall') || ev.target.closest('.close')) { known(); guide.close(); } });      // the sheet itself is only met beside its contents: the shaded garden. That shuts Help, but never rules one has not read yet
   guide.addEventListener('close', () => { known(); toBoard(); });
   $('.help').onclick = () => help();
   const options = settingsBox(() => draw()); page.append(options);
