@@ -160,12 +160,24 @@ async function garden(id) {
     const t = topics(`<button type="button" class="close" aria-label="Close">${icon('close')}</button>`); guide.replaceChildren(t.row, t.body);
     t.all.forEach(b => { b.onclick = () => t.to(b.dataset.topic); }); t.to(topic); guide.showModal();
   }
+  // Before the first garden of all: the rules, the controls, and where both are found again, one page after the other. Later only what is new.
   function introduce() {
     toBoard();                                                     // where the focus goes back to
-    const all = fresh.includes('base'), name = all ? 'Rules' : fresh.length > 1 ? 'New rules' : 'New rule'; guide.className = 'guide'; guide.setAttribute('aria-label', name);
-    guide.replaceChildren(html(`<h2>${name}</h2>`), html('<div class="text-of ruled"></div>'), html('<button type="button" class="on close" autofocus>Start</button>')); guide.children[1].append(all ? rules(B) : newRules(B, fresh)); guide.showModal(); guide.children[1].scrollTop = 0;
+    const first = fresh.includes('base'), pages = first ? [
+      ['Rules', 'ruled', () => [rules(B)]],
+      ['Controls', 'how', () => ['mouse', 'touch'].map(k => { const d = html(`<div class="for-${k}"></div>`); d.append(controls(k)); return d; })],
+      [column() ? 'Finding this again' : 'Help', 'where', () => [html(column() ? '<p>Rules, Controls and Hints are always to the right of the garden. The keyboard shortcuts are under Controls, and Hints has the techniques for each garden.</p>' : '<p>You can open Help at the top right at any time to see the rules and the controls again. It also has hints with the techniques for each garden.</p>')]],
+    ] : [[fresh.length > 1 ? 'New rules' : 'New rule', 'ruled', () => [newRules(B, fresh)]]];
+    const show = i => {
+      const [name, c, fill] = pages[i], last = i === pages.length - 1, body = html(`<div class="text-of ${c}"></div>`), foot = html(`<div class="foot">${i ? '<button type="button" class="text prev">Back</button>' : ''}<button type="button" class="on ${last ? 'close' : 'next-page'}" autofocus>${last ? 'Start' : 'Next'}</button></div>`);
+      guide.className = 'guide' + (first ? ' first' : ''); guide.setAttribute('aria-label', name); body.append(...fill());
+      guide.replaceChildren(html(`<h2>${name}${first ? `<small>${i + 1} of ${pages.length}</small>` : ''}</h2>`), body, foot);
+      foot.querySelector('.prev')?.addEventListener('click', () => show(i - 1)); foot.querySelector('.next-page')?.addEventListener('click', () => show(i + 1));
+      if (guide.open) foot.lastElementChild.focus(); else guide.showModal(); body.scrollTop = 0;
+    };
+    show(0);
   }
-  guide.addEventListener('click', ev => { if (ev.target === guide || ev.target.closest('.close')) guide.close(); });      // the sheet itself is only met beside its contents: the shaded garden
+  guide.addEventListener('click', ev => { if (ev.target === guide && !guide.classList.contains('first') || ev.target.closest('.close')) { known(); guide.close(); } });      // the sheet itself is only met beside its contents: the shaded garden
   guide.addEventListener('close', () => { known(); toBoard(); });
   $('.help').onclick = () => help();
   const options = settingsBox(() => draw()); page.append(options);
@@ -287,7 +299,7 @@ async function garden(id) {
 
   leave = () => { cease(); for (const t of ['pointerup', 'pointercancel', 'keyup', 'blur']) removeEventListener(t, cease); clearTimeout(idle); clearTimeout(ending); ending = 0; emit('leave'); document.removeEventListener('keydown', keys); input.stop(); };
   app.replaceChildren(page); scrollTo(0, 0);
-  if (fresh.length) { if (column()) known(); else introduce(); }
+  if (fresh.length) { if (column() && !fresh.includes('base')) known(); else introduce(); }
   draw(); emit('open', { garden: id, board: B, ids: B.lines.length, couples: count('o') / 2 });
   if (!guide.open) toBoard();
 }
