@@ -10,10 +10,10 @@ export const SONGS = [
 ];
 const STEP = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 export const midi = n => { const [, l, s, o] = n.match(/^([A-G])(#?)(\d)$/); return 12 * (+o + 1) + STEP[l] + (s ? 1 : 0); };
-// [{ at, midi, gain, top }] in seconds, moved by `up` semitones
-export function notes(t, up = 0) {
+// [{ at, midi, gain, top }] in seconds
+export function notes(t) {
   const beat = 60 / t.bpm, out = []; let at = 0;
-  for (const w of t.tune.split(' ')) { const [n, d] = w.split('/'); if (n !== '-') out.push({ at: at * beat, midi: midi(n) + up, gain: Math.abs(at % 1) < .01 ? 1 : .88, top: true }); at += +d; }
-  for (const [b, chord] of t.low) chord.split(' ').forEach((n, i) => out.push({ at: b * beat + i * .012, midi: midi(n) + up, gain: i ? .34 : .5 }));
+  for (const w of t.tune.split(' ')) { const [n, d] = w.split('/'); if (n !== '-') out.push({ at: at * beat, midi: midi(n), gain: Math.abs(at % 1) < .01 ? 1 : .88, top: true }); at += +d; }
+  for (const [b, chord] of t.low) chord.split(' ').forEach((n, i) => out.push({ at: b * beat + i * .012, midi: midi(n), gain: i ? .34 : .5 }));
   return out.sort((a, b) => a.at - b.at);
 }

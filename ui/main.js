@@ -207,9 +207,9 @@ async function garden(id) {
   // The last hedge: it flowers from where it closed, and the couples lift their hats in the order of the garden's own tune.
   let ending = 0, grownAt = 0;
   function finish() {
-    const pairs = B.lines.flatMap((l, i) => play.view.view[i] === 1 ? [i] : []), p = phraseOf(B, pairs.map(i => [B.lines[i].a, B.lines[i].b]), tuneOf(B, n)), closes = Math.round(Math.max(0, grownAt - performance.now())), ms = s => Math.round(closes + s * 1000);
+    const pairs = B.lines.flatMap((l, i) => play.view.view[i] === 1 ? [i] : []), p = phraseOf(B, pairs.map(i => [B.lines[i].a, B.lines[i].b]), tuneOf(B, n)), closes = Math.round(Math.max(0, grownAt - performance.now())), begins = closes + 300, ms = s => Math.round(begins + s * 1000);      // a breath between the hedge and the ending
     const beats = p.beats.map(({ pair, at }) => ({ line: pairs.find(i => B.lines[i].a === pair[0] && B.lines[i].b === pair[1]), at: ms(at) })), meets = ms(p.end), length = Math.min(5000, meets + 1000);
-    emit('finish', { closes, meets, couples: beats.map(b => ({ ...line(b.line), at: b.at })), length });
+    emit('finish', { closes, begins, meets, couples: beats.map(b => ({ ...line(b.line), at: b.at })), length });
     page.style.setProperty('--closes', closes + 'ms'); view.finish({ closes, meets, beats }); clearTimeout(ending); ending = setTimeout(() => { ending = 0; }, length);
   }
   // Nothing cuts the ending short but Play again, and leaving.

@@ -25,8 +25,8 @@ const hash = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.c
 // whatever sounds together or one after the other, in any order, belongs to the same piece.
 export const SCALES = [[0, 2, 4, 7, 9], [0, 2, 5, 7, 9], [0, 2, 5, 7, 10], [0, 3, 5, 7, 10]];
 const HOME = [0, 5, 10, 3];                         // each of them is a scale of five in major, begun on another note: so far above its ground lies that home
-// [scale, ground, up]: a ground from G3 to D4, the lowest note of a board, and how far its home lies from C, at most a tone: so far the ending moves, and all is in one key.
-const KEYS = SCALES.flatMap((_, i) => [55, 56, 57, 58, 59, 60, 61, 62].map(g => [i, g, (g + HOME[i] - 54) % 12 - 6])).filter(k => Math.abs(k[2]) <= 2);
+// [scale, ground]: the ground, G3 to D4, is the lowest note of a board. The home is always C, the key of the endings.
+const KEYS = SCALES.map((scale, i) => [scale, 55 + (65 - HOME[i]) % 12]);
 export const SWEET = [3, 4, 5, 7, 8, 9, 12];        // intervals two people may make, in semitones
 const WIDE = [0, 4, 5, 7, 9, 12];                   // the further they look, the wider
 const pairKey = (a, b) => a < b ? a + ' ' + b : b + ' ' + a;
@@ -35,7 +35,7 @@ const pairKey = (a, b) => a < b ? a + ' ' + b : b + ' ' + a;
 // and the notes do not depend on the order of play. Two lines may share their notes only if they share a guest: those can never both be couples.
 // `song`: which of the endings (tunes.js) is this garden's.
 export function tuneOf(B, song = 0) {
-  const h = hash(B.rows.join('/')), [i, ground, up] = KEYS[h % KEYS.length], scale = SCALES[i], notes = [];
+  const h = hash(B.rows.join('/')), [scale, ground] = KEYS[h % KEYS.length], notes = [];
   for (let o = 0; o < 2; o++) for (const s of scale) notes.push(ground + 12 * o + s);
   notes.push(ground + 24);
   const all = [];
@@ -58,14 +58,14 @@ export function tuneOf(B, song = 0) {
     taken.push({ l, n: best });
     given.set(pairKey(l.a, l.b), [best.a, best.b]);
   }
-  return { scale, ground, up, song: SONGS[song % SONGS.length], notesOf: (a, b) => given.get(pairKey(a, b)) ?? [ground + 12, ground + 19], given };
+  return { scale, ground, song: SONGS[song % SONGS.length], notesOf: (a, b) => given.get(pairKey(a, b)) ?? [ground + 12, ground + 19], given };
 }
 
 // The ending: the garden's song. The couples lift their hats on its notes, from left to right and down one column and up the next, as one mows; the last chord is for all.
 export function phraseOf(B, pairs, tune = tuneOf(B)) {
   const at = pairs.map(([a, b]) => { if (a > b) [a, b] = [b, a]; const p = B.people[a], q = B.people[b]; return { pair: [a, b], r: p.r, c: Math.min(p.c, q.c) }; });
   const cols = [...new Set(at.map(x => x.c))].sort((x, y) => x - y); at.sort((x, y) => x.c - y.c || (cols.indexOf(x.c) % 2 ? y.r - x.r : x.r - y.r) || x.pair[0] - y.pair[0]);
-  const all = notes(tune.song, tune.up), tops = all.filter(n => n.top).map(n => n.at), end = tops.pop();
+  const all = notes(tune.song), tops = all.filter(n => n.top).map(n => n.at), end = tops.pop();
   return { notes: all, beats: at.map((x, i) => ({ pair: x.pair, at: tops[Math.floor(i * tops.length / at.length)] })), end, length: end + 1 };
 }
 
@@ -278,7 +278,7 @@ export function createSound({ makeContext, clock = () => performance.now(), offl
   function finish(pairs, o = {}) {
     if (!B) return { length: 0, beats: [] };
     const p = phraseOf(B, pairs, tune);
-    if (ready()) quietly(() => { const t = (o.at ?? ctx.currentTime) + Math.max(0.03, o.after ?? 0); start('note', pick(`song ${tune.song.name} ${tune.up}`, 1, () => makeSong(p.notes, ctx.sampleRate)), { t, gain: 1 }); });
+    if (ready()) quietly(() => { const t = (o.at ?? ctx.currentTime) + Math.max(0.03, o.after ?? 0); start('note', pick(`song ${tune.song.name}`, 1, () => makeSong(p.notes, ctx.sampleRate)), { t, gain: 1 }); });
     return { length: p.length, beats: p.beats };
   }
   function show(visible) { hidden = !visible; if (!ctx) return; if (hidden) { hush(); quietly(() => ctx.suspend()); } else if (on && touched) { asked = clock(); quietly(() => ctx.resume()); } }
