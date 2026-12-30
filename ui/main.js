@@ -134,14 +134,14 @@ async function garden(id) {
   const page = html(`<div class="play">
     <header><a class="back" href="#/">${icon('back')}<span>All gardens</span>${cap('Esc')}</a><div class="what"><h1><span class="no">${n + 1}</span> <span class="name"></span></h1><p class="hard" role="img" aria-label="Difficulty ${level.difficulty} of 10" title="Difficulty ${level.difficulty} of 10">${leaves(level.difficulty)}</p><p class="before" hidden><svg viewBox="-9 -9 18 18" aria-hidden="true"><g class="blossom">${blossom(0, 0, 6)}</g></svg><span>Solved</span></p></div><button type="button" class="text help">Help</button></header>
     <div class="stage"><div class="board" tabindex="0" role="application" aria-roledescription="garden" aria-describedby="say read"></div></div>
-    <div class="below"><div class="won"><p class="bloom" aria-hidden="true">Solved</p><p class="tally"></p><button type="button" class="replay">Play again</button>${garland()}</div><p class="say" id="say" role="status"></p><p class="read" id="read" role="status"></p><button type="button" class="text one" hidden><span></span>${cap('M')}</button><a class="on" hidden><span></span>${cap('Enter')}</a></div>
+    <div class="below"><div class="won"><p class="bloom" aria-hidden="true">Solved</p><p class="tally"></p><button type="button" class="replay">Play again</button>${garland()}</div><p class="say" id="say" role="status"></p><p class="read" id="read" role="status"></p><button type="button" class="text one" hidden><span></span></button><a class="on" hidden><span></span>${cap('Enter')}</a></div>
     <div class="pens" role="group" aria-label="Draw with"><div>${[0, 1, 2].map(swatch).join('')}</div><div>${[3, 4, 5, 6].map(swatch).join('')}</div></div>
     <div class="bar"><button type="button" class="undo" title="Undo (Z)">${icon('undo')}<span>Undo</span>${cap('Z')}</button><button type="button" class="redo" title="Redo (Y)">${icon('redo')}<span>Redo</span>${cap('Y')}</button><button type="button" class="restart">Restart</button></div>
     <aside aria-label="Rules, controls and hints"></aside><dialog class="guide"></dialog></div>`);
   const $ = s => page.querySelector(s), el = $('.board'), say = $('.say'), aside = $('aside');
   $('.name').textContent = level.title;
   const count = k => B.people.filter(p => p.kind === k).length;
-  el.setAttribute('aria-label', `${level.title}. ${B.C} columns, ${B.R} rows. ${count('o')} guests${count('x') ? `, ${count('x')} loners` : ''}${B.roses.length ? `, ${B.roses.length} roses` : ''}. H: rules.`);
+  el.setAttribute('aria-label', `${level.title}. ${B.C} columns, ${B.R} rows. ${count('o')} guests${count('x') ? `, ${count('x')} loners` : ''}${B.roses.length ? `, ${B.roses.length} roses` : ''}.`);
 
   // Beside the garden: a row of three names, and the text of one of them below. The rules stand open at first; what is opened or shut by hand stays so while one is here.
   // Where there is no such column (`--column`), Help opens the same three in a sheet over the garden, and a rule that is new is shown in one before the garden is played.
@@ -153,7 +153,7 @@ async function garden(id) {
   const topics = more => { const row = html(`<div class="tabs">${TOPICS.map(([c, name]) => `<button type="button" data-topic="${c}">${name}</button>`).join('')}${more}</div>`), body = html('<div class="text-of"></div>'), all = [...row.querySelectorAll('[data-topic]')];
     const to = c => { all.forEach(b => b.setAttribute('aria-pressed', b.dataset.topic === c)); body.className = 'text-of ' + c; body.hidden = !c; body.replaceChildren(...c ? TOPICS.find(t => t[0] === c)[2]() : []); body.scrollTop = 0; }; return { row, body, all, to, get open() { return all.find(b => b.getAttribute('aria-pressed') === 'true')?.dataset.topic ?? ''; } }; };
   const beside = topics(''), turn = c => beside.to(beside.open === c ? '' : c);      // pressed again, a name shuts its text
-  beside.all[0].append(html(cap('H'))); beside.all.forEach(b => { b.onclick = ev => { turn(b.dataset.topic); if (ev.detail) toBoard(); }; }); beside.to('ruled'); aside.append(beside.row, beside.body);
+  beside.all.forEach(b => { b.onclick = ev => { turn(b.dataset.topic); if (ev.detail) toBoard(); }; }); beside.to('ruled'); aside.append(beside.row, beside.body);
   const guide = $('.guide');
   function help(topic = 'ruled') {
     guide.className = 'guide tall'; guide.setAttribute('aria-label', 'Help');
@@ -275,15 +275,13 @@ async function garden(id) {
 
   const keys = ev => {
     if (options.open) { if (ev.key === 'Escape') shut(options); return; }
-    if (guide.open) { if (/^[h?]$/i.test(ev.key)) guide.close(); return; }      // Escape shuts it by itself
+    if (guide.open) return;      // Escape shuts it by itself
     if (ev.target.closest?.('input') || ev.target.closest?.('summary') && /^( |Enter)$/.test(ev.key)) return;
     const k = ev.key.toLowerCase(), mod = ev.ctrlKey || ev.metaKey;
     if (k === 'enter' && play.done && !ev.repeat && !ev.defaultPrevented && !ev.target.closest('a, button')) return $('a.on').click();
     if ((k === 'z' || k === 'y') && !ev.altKey) { ev.preventDefault(); if (ev.repeat) return; const f = k === 'y' || ev.shiftKey ? redo : undo; f(); hold(f); }
     else if (mod || ev.altKey) return;
     else if (/^[1-7]$/.test(k)) { if (!play.done) take([0, ...COLOURS][k - 1]); }
-    else if (k === 'm') { if (!$('.one').hidden) one(); }
-    else if (k === 'h' || k === '?') { if (column()) turn('ruled'); else help(); }
     else if (k === 'escape') location.hash = '#/';
     // The board's own keys work wherever the focus is, except that moving and Space belong to what has it: rules being read, a button.
     else if (!el.contains(ev.target) && (/^[cwasd]$/.test(k) || ev.target === document.body && /^arrow|^ $|^enter$/.test(k))) { input.key(ev); toBoard(); }

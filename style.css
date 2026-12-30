@@ -120,7 +120,7 @@ input { accent-color: var(--pair); width: 18px; height: 18px; }
 .play h1 { font-size: 1.2rem; line-height: 1.4; }
 .back { display: flex; align-items: center; min-height: 44px; text-decoration: none; } .back span { text-decoration: underline; text-decoration-color: var(--hair); text-underline-offset: 5px; } .back:hover span { text-decoration-color: currentColor; } .back .icon { margin-right: -1px; } .icon { width: 28px; height: 28px; display: block; }
 /* The key stands on its button at all times, quietly, as part of it; on a touch screen there is none. */
-kbd { flex: none; font: 600 11px/1 ui-monospace, Consolas, Menlo, monospace; color: var(--soft); pointer-events: none; } .touch kbd { display: none; } button, .back, .on { position: relative; } .back kbd { margin-left: .6em; } .on kbd { margin-left: .7em; color: inherit; opacity: .7; } .one kbd { margin-left: .5em; }
+kbd { flex: none; font: 600 11px/1 ui-monospace, Consolas, Menlo, monospace; color: var(--soft); pointer-events: none; } .touch kbd { display: none; } button, .back, .on { position: relative; } .back kbd { margin-left: .6em; } .on kbd { margin-left: .7em; color: inherit; opacity: .7; }
 .pens kbd { position: absolute; top: 4px; right: 5px; } .pens div + div kbd { inset: 0; display: grid; place-items: center; font-size: 12px; color: var(--ink); } .touch .pens div + div kbd { display: none; }
 .text { min-height: 44px; padding: 0 .3rem; text-decoration: underline; text-decoration-color: var(--hair); text-underline-offset: 5px; } .text:hover:enabled { text-decoration-color: currentColor; }
 .stage { grid-area: stage; container-type: size; display: grid; place-items: center; }
@@ -181,7 +181,7 @@ aside { display: none; container-type: inline-size; grid-area: rules; }
   .pens, .bar { max-width: none; padding: 0; } .pens { padding-bottom: 14px; }
   .play .below { position: relative; justify-content: flex-start; text-align: left; padding: 4px 0; height: 62px; } .play .one { margin-left: auto; }
   .play.finished .below { width: 100%; max-width: none; margin: 0 0 20px; }
-  .play aside { display: flex; flex-direction: column; min-height: 0; } .play aside .tabs { padding: 0; } .play aside .tabs button { padding: 0 .9rem; } .tabs kbd { margin-left: .5em; } .play aside .text-of { padding: 0 2px 16px 0; } .play aside .text-of.hints { padding-top: .7rem; } .help { display: none; }
+  .play aside { display: flex; flex-direction: column; min-height: 0; } .play aside .tabs { padding: 0; } .play aside .tabs button { padding: 0 .9rem; } .play aside .text-of { padding: 0 2px 16px 0; } .play aside .text-of.hints { padding-top: .7rem; } .help { display: none; }
 }
 @media (max-width: 719px) { .items { margin-top: .4rem; gap: 1rem; } .below:has(.one:not([hidden])) { gap: .6rem; } .say { font-size: .88rem; line-height: 1.2; } }
 @media (max-width: 359px) { .pens button { font-size: .88rem; gap: 4px; } .pens div:first-child i { width: 18px; height: 18px; } .say { font-size: .8rem; line-height: 1.15; } }
