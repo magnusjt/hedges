@@ -8,7 +8,7 @@ import { BoardView } from './board-view.js';
 import { overview } from './list.js';
 import { listen, NAMES } from './input.js';
 import { rules, rulesText, CONTROLS, TOUCH, KEYS, SOURCES } from './rules.js';
-import { hintsFor } from './hints.js';
+import { hints, hintsFor } from './hints.js';
 import { emit } from './events.js';
 import { hear, heard } from './hear.js';
 import { phraseOf } from './sound.js';
@@ -125,7 +125,7 @@ async function garden(id) {
   const lines = t => t.map(s => `<p>${s}</p>`).join(''), fold = (c, name, text = '') => html(`<details class="fold ${c}"><summary>${name}</summary>${text}</details>`);
   const ruled = fold('ruled', `Rules${cap('H')}`), how = fold('how', 'Controls', `<div class="for-mouse">${lines(CONTROLS)}<h3>Keyboard</h3>${lines(KEYS)}</div><div class="for-touch">${lines(TOUCH)}</div>`);
   ruled.append(rules(B)); ruled.open = learning; aside.append(ruled, how);
-  const hints = hintsFor(level); if (hints.length) aside.append(fold('hints', 'Hints', `<p>Techniques for this garden, the easiest first.</p><dl>${hints.map(([name, text]) => `<div><dt>${name}</dt><dd>${text}</dd></div>`).join('')}</dl>`));
+  if (hintsFor(level).length) { const f = fold('hints', 'Hints', '<p>Techniques for this garden, the easiest first.</p>'); f.addEventListener('toggle', () => { if (f.open && !f.querySelector('dl')) f.append(hints(level)); }); aside.append(f); }      // drawn when first asked for
   const options = settingsBox(() => draw()); page.append(options);
   options.addEventListener('toggle', () => { if (!options.open && by !== 'keys') toBoard(); });
 
