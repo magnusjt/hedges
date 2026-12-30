@@ -1,7 +1,0 @@
-.xx2.2xx.
-.o..o..o.
-.o.o.o.o.
-o.o.2.o.o
-.o.x.x.o.
-.o..2..o.
-.xx.o.xx.
