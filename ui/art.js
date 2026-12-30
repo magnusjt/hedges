@@ -45,6 +45,14 @@ export function blossom(x, y, r = 4.2) {
   return `${d}<circle class="heart" cx="${n1(x)}" cy="${n1(y)}" r="${n1(r * .45)}"/>`;
 }
 
+// A strip of hedge in flower, four sides long: it stands under the words when a garden is finished. The pieces and the flowers come one after another (style.css).
+export function garland(long = 4) {
+  const layers = Array.from({ length: long }, (_, i) => hedgeLayers(true, i * 17 + 5)), at = i => `translate(${i * 100} 0)`, rnd = dice(91);
+  const pieces = layers.map((l, i) => `<g class="sprout" style="--i:${i}" transform="${at(i)}"><g>${[['shadow', l.mass, ' transform="translate(4 6)"'], ['mass', l.mass, ''], ['dark', l.dark, ''], ['lit', l.lit, ''], ['light', l.light, '']].map(([c, d, m]) => `<path class="h-${c}" d="${d}"${m}/>`).join('')}</g></g>`).join('');
+  const flowers = Array.from({ length: long * 4 }, (_, i) => `<g class="blossom" style="--i:${i}">${blossom(12 + i * 25 + rnd() * 9 - 4, rnd() * 13 - 6.5, 6.6 + rnd() * 1.8)}</g>`).join('');
+  return `<svg class="garland" viewBox="-16 -18 ${long * 100 + 32} 40" aria-hidden="true">${pieces}${flowers}</svg>`;
+}
+
 // ---- people, centred on 0,0 and facing down the page ----
 // In parts that move, for all that a person seen from above can say lies in shoulders, arms, hat and parasol. The poses are in style.css.
 

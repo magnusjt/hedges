@@ -129,7 +129,10 @@ kbd { flex: none; font: 600 11px/1 ui-monospace, Consolas, Menlo, monospace; col
 .one { flex: none; color: var(--ink); } .one[hidden] { display: none; } .one { width: 5.2rem; } .one span::after { content: ""; display: inline-block; width: .38em; height: .38em; margin: 0 0 .12em .4em; border: solid; border-width: 2px 2px 0 0; transform: rotate(45deg); } .say.quiet { flex: 1; }
 /* read aloud, not shown: whoever looks sees the square itself */
 .read { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.say { color: var(--soft); font-size: .95rem; } .say.quiet { color: var(--accent); } .finished .say { color: var(--ink); font-size: 1.15rem; }
+.say { color: var(--soft); font-size: .95rem; } .say.quiet { color: var(--accent); } .finished .say { position: absolute; width: 1px; height: 1px; min-height: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* Finished: the words, a strip of hedge that comes into flower with the garden, and how far one has come. `.say` says "Solved." to those who listen. */
+.won { display: none; } .finished .won { display: block; width: min(100%, 330px); } .bloom { font-size: 2.1rem; line-height: 1.1; letter-spacing: -.01em; } .garland { display: block; width: 100%; margin: .25rem 0 .2rem; overflow: visible; } .tally { color: var(--soft); font-size: .95rem; }
+.sprout > g { transform-origin: 0 0; } .garland .blossom { transform-box: fill-box; transform-origin: center; }
 .on { min-height: 44px; display: inline-flex; align-items: center; padding: 0 1.1rem; background: var(--ink); color: var(--page); text-decoration: none; border-radius: 3px; } .on[hidden] { display: none; }
 /* What one draws with, the draft colours, undo and restart: three rows of one width, with the same edges, gaps and frames. */
 .pens, .bar { width: 100%; max-width: 420px; margin: 0 auto; padding: 0 16px; } .pens { grid-area: pens; padding-bottom: 14px; } .pens[hidden] { display: none; } .bar { grid-area: bar; }
@@ -144,7 +147,7 @@ kbd { flex: none; font: 600 11px/1 ui-monospace, Consolas, Menlo, monospace; col
 .pens [data-pen="1"] i { background: repeating-linear-gradient(135deg, var(--lawn1) 0 7px, var(--lawn2) 7px 14px); } .pens [data-pen="-1"] i { background: radial-gradient(circle at 30% 35%, var(--peb1) 0 2.5px, #0000 3px), radial-gradient(circle at 70% 65%, var(--peb1) 0 2.5px, #0000 3px), var(--gravel); }
 .pens [data-pen="2"] i { background: var(--tint0); } .pens [data-pen="-2"] i { background: var(--tint1); } .pens [data-pen="3"] i { background: var(--tint2); } .pens [data-pen="-3"] i { background: var(--tint3); }
 .hard { color: var(--soft); font-size: .95rem; } .label .hard { display: block; color: inherit; font-size: .88em; }
-.what { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 1rem; } .finished .bar, .finished .pens { visibility: hidden; } .finished .below { grid-area: pens-start / 1 / bar-end / 2; }
+.what { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 1rem; } .finished .bar, .finished .pens { visibility: hidden; } .finished .below { grid-area: pens-start / pens-start / below-end / pens-end; height: auto; flex-direction: column; gap: .7rem; }
 
 aside { container-type: inline-size; grid-area: rules; width: 100%; max-width: 640px; margin: 0 auto; padding: 0 16px 12px; }
 .fold { border-top: 1px solid var(--hair); } .fold summary { cursor: pointer; padding: .5rem 0; } .fold summary::marker { color: var(--soft); } .fold kbd { margin-left: .6em; }
@@ -162,7 +165,7 @@ aside { container-type: inline-size; grid-area: rules; width: 100%; max-width: 6
   .play header { flex-wrap: wrap; padding: 16px 0 26px; gap: 0; } .what { order: 5; flex: 1 0 100%; display: block; } .play h1 { font-size: 1.7rem; line-height: 1.2; } .play .back { margin-left: -8px; }
   .pens, .bar { max-width: none; padding: 0; } .pens { padding-bottom: 14px; }
   .play .below { position: relative; justify-content: flex-start; text-align: left; padding: 4px 0; } .play .one { margin-left: auto; }
-  .finished .below { grid-row: 2 / 5; grid-column: 2; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: .2rem; } .finished .say { min-height: 1.4em; }
+  .finished .below { grid-row: 2 / 5; grid-column: 2; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 1rem; } .finished .bloom { font-size: 2.5rem; }
   .play aside { overflow-y: auto; overscroll-behavior: contain; padding: 0 2px 16px 0; }
 }
 @media (max-width: 719px) { .items { margin-top: .4rem; gap: 1rem; } .below { height: 48px; } .below:has(.one:not([hidden])) { gap: .6rem; } .say { font-size: .88rem; line-height: 1.2; } }
@@ -176,7 +179,11 @@ aside { container-type: inline-size; grid-area: rules; width: 100%; max-width: 6
   .play header { padding: 2px 8px 10px 0; gap: 0; font-size: .9rem; flex-wrap: wrap; } .what { order: 5; flex: 1 0 100%; padding-left: 10px; gap: 0 .6rem; } .play h1 { font-size: 1rem; } .hard { font-size: .8rem; } .pens, .bar { padding: 0 8px; } .pens { padding-bottom: 6px; } .pens > div, .pens > div + div, .bar { gap: 4px; } .pens > div + div { margin-top: 4px; } .pens button, .bar button { height: 40px; padding: 0 2px; gap: 3px; font-size: .78rem; } .pens div + div button { height: 32px; } .pens i { width: 15px; height: 15px; } .bar .icon { width: 17px; } .below { flex-flow: row wrap; gap: 0 .6rem; padding: 0 8px; height: 64px; align-content: start; } .say { font-size: .85rem; line-height: 1.2; } .say.quiet { flex: 1 0 100%; }
 }
 
+@media (max-width: 359px), (max-height: 520px) and (min-width: 560px) { .finished .won { width: min(100%, 220px); } .bloom { font-size: 1.6rem; } .tally { font-size: .85rem; } .finished .below { gap: .4rem; } .finished .on { padding: 0 .7rem; font-size: .92rem; } }
 @media (prefers-reduced-motion: no-preference) {
+  .finished .bloom, .finished .tally { animation: arrive .5s calc(var(--closes, 0ms) + 150ms) both ease-out; } .finished .tally { animation-delay: calc(var(--closes, 0ms) + 1300ms); }
+  .finished .sprout > g { animation: sprout .17s calc(var(--closes, 0ms) + 350ms + var(--i) * 150ms) both linear; } .finished .garland .blossom { animation: open .3s calc(var(--closes, 0ms) + 850ms + var(--i) * 45ms) both ease-out; }
+  @keyframes arrive { from { opacity: 0; transform: translateY(8px); } } @keyframes sprout { from { opacity: 0; transform: scale(.01, 1); } 10% { opacity: 1; } } @keyframes open { from { transform: scale(0); } 70% { transform: scale(1.5); } }
   .turn { transition: transform .36s cubic-bezier(.3, 0, .2, 1.15); } .step, .head, .hat, .canopy { transition: transform .3s cubic-bezier(.3, 0, .2, 1) 90ms; }
   .arm, .reach, .hand { transition: transform .26s cubic-bezier(.3, 0, .2, 1) 170ms; } .reading { transition: visibility 0s linear 200ms; }
   .pulling .turn, .pulling :is(.step, .head, .arm, .reach, .hand) { transition: transform .06s linear; }
