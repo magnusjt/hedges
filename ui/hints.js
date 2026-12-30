@@ -16,6 +16,7 @@ export const TECHNIQUES = {
   cut: ['Looking right across', 'Two guests who see each other from one edge of the garden to the opposite edge are inside. If they were outside, they would cut the hedge in two.'],
   rim: ['Adjacent edge squares', 'Two squares next to each other along the edge are never both outside. If something also stops them both being inside, one is inside and the other outside.'],
   opposite: ['Same or opposite', 'Two squares can be known to be the same, or opposite, before you know which is inside. Keep track with two draft colours.'],
+  beside: ['Two views side by side', 'When two guests see each other, all the squares between them are on the same side of the hedge. If two such views run side by side for two squares or more, one is inside and the other is outside. Otherwise there would be a 2x2 of one kind.'],
   ahead: ['A few steps ahead', 'Somewhere you may have to ask what happens if a square is inside, and follow it for a few steps until a rule breaks.'],
 };
 export const hintsFor = level => Object.keys(TECHNIQUES).filter(k => level.techniques?.includes(k)).map(k => [k, TECHNIQUES[k][0], k === 'partner' && level.techniques.includes('number') ? 'A guest without a number who has a partner sees nobody else. If only one possible partner is left, they see that one.' : TECHNIQUES[k][1]]);
@@ -35,6 +36,7 @@ export const PICTURES = {
   cross: { people: ['....', '....', '....', '....'], ground: ['....', '.#-.', '.-#.', '....'], see: [.7, .7, 3.3, 3.3], wrong: [2, 2] },
   cut: { people: ['.....', 'o...o', '.....'], ground: ['.....', '#####', '.....'], see: [-.2, -.05, 5.2, 3.05], pairs: [[0, 1, 4, 1]] },
   rim: { people: ['....', '....', '....'], ground: ['.--.', '....', '....'], see: [.7, -.3, 3.3, 1.4], wrong: [2, 0] },
+  beside: { people: ['.....', '.o.o.', '.o.o.', '.....'], ground: ['.....', '.aaa.', '.bbb.', '.....'], see: [.7, .7, 4.3, 3.3], pairs: [[1, 1, 3, 1], [1, 2, 3, 2]] },
   opposite: { people: ['.....', '.oox.', '.....'], ground: ['.....', '.aab.', '.....'], see: [.9, .88, 4.1, 2.12], pairs: [[1, 1, 2, 1]] },
 };
 export const hints = level => items(hintsFor(level).map(([k, name, text]) => [name, text, PICTURES[k]]));
