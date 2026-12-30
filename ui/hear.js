@@ -13,8 +13,7 @@ export function hear(yes) {
   on('hedge', e => { if (e.grown.length) sound.play('grow', { amount: e.grown.length }); else if (e.gone) sound.play('back', { amount: e.gone }); });
   on('empty', () => sound.play('post'));
   // Those who find each other through the very last hedge are silent: their notes would run into the ending.
-  let over = false; listen('open', () => { over = false; }); listen('finish', () => { over = true; }); listen('restart', () => { over = false; });
-  on('couple', e => { if (!over) sound.play('pair', { pair: [e.a, e.b] }); });
+  on('couple', e => { if (!e.last) sound.play('pair', { pair: [e.a, e.b] }); });
   on('loner', e => { if (e.seen || e.peace) sound.play('parasol', { kind: e.seen ? 'down' : 'up' }); });
   on('finish', e => sound.finish(e.couples.map(c => [c.a, c.b]), { after: e.begins / 1000 }));
   on('skip', () => sound.hush()); on('greet', e => sound.play('pair', { pair: [e.a, e.b] }));

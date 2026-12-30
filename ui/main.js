@@ -2,7 +2,8 @@
 import { TITLE } from '../config.js';
 import { readBoard, COLOURS } from '../core/board.js';
 import { Play } from '../core/play.js';
-import { read } from '../core/marks.js';
+import { read, hedgeOf } from '../core/marks.js';
+import { judge } from '../core/judge.js';
 import { openOnes, goOn } from '../core/way.js';
 import { BoardView } from './board-view.js';
 import { leaves, overview } from './list.js';
@@ -196,10 +197,11 @@ async function garden(id) {
     if (!quick && c.squares.length) emit('shade', { value: st.marks.squares[q], dir: c.ground.get(q)?.dir ?? [1, 0], n, squares: c.squares });
     if (c.grown.size || c.gone) emit('hedge', { grown: [...c.grown.values()].map(h => ({ dir: h.dir })), gone: c.gone, n });
     if (!quick && c.empty > 0) emit('empty', { n });
+    const last = c.grown.size > 0 && judge(B, hedgeOf(st.marks));      // the last hedge, also while the button is still held
     if (!play.done || st !== play) for (const { person, mood, was, lines, had } of c.people) {
       const first = l => B.lines[l].a === person;
       if (was === 'found' && first(had[0]) && !(mood === 'found' && lines[0] === had[0])) emit('parted', line(had[0]));
-      if (mood === 'found' && first(lines[0])) emit('couple', line(lines[0]));
+      if (mood === 'found' && first(lines[0])) emit('couple', { ...line(lines[0]), last });
       if (B.people[person].kind === 'x' && (mood !== 'waits' || was === 'hides')) emit('loner', { person, seen: mood === 'hides', peace: mood === 'peace' });
       if (mood === 'two' || mood === 'nobody') emit('lost', { person, sees: lines.length });
     }
