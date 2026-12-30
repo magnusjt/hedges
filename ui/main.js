@@ -11,7 +11,7 @@ import { rules, newRules, controls, keyboard, CONTROLS, TOUCH, SOURCES } from '.
 import { hints, hintsFor } from './hints.js';
 import { emit } from './events.js';
 import { hear, heard } from './hear.js';
-import { phraseOf } from './sound.js';
+import { phraseOf, tuneOf } from './sound.js';
 import { blossom, garland } from './art.js';
 import { toCode, fromCode } from '../core/code.js';
 
@@ -207,7 +207,7 @@ async function garden(id) {
   // The last hedge: it flowers from where it closed, and the couples lift their hats in the order of the garden's own tune.
   let ending = 0, grownAt = 0;
   function finish() {
-    const pairs = B.lines.flatMap((l, i) => play.view.view[i] === 1 ? [i] : []), p = phraseOf(B, pairs.map(i => [B.lines[i].a, B.lines[i].b])), closes = Math.round(Math.max(0, grownAt - performance.now())), ms = s => Math.round(closes + s * 1000);
+    const pairs = B.lines.flatMap((l, i) => play.view.view[i] === 1 ? [i] : []), p = phraseOf(B, pairs.map(i => [B.lines[i].a, B.lines[i].b]), tuneOf(B, n)), closes = Math.round(Math.max(0, grownAt - performance.now())), ms = s => Math.round(closes + s * 1000);
     const beats = p.beats.map(({ pair, at }) => ({ line: pairs.find(i => B.lines[i].a === pair[0] && B.lines[i].b === pair[1]), at: ms(at) })), meets = ms(p.end), length = Math.min(5000, meets + 1000);
     emit('finish', { closes, meets, couples: beats.map(b => ({ ...line(b.line), at: b.at })), length });
     page.style.setProperty('--closes', closes + 'ms'); view.finish({ closes, meets, beats }); clearTimeout(ending); ending = setTimeout(() => { ending = 0; }, length);
@@ -298,7 +298,7 @@ async function garden(id) {
   leave = () => { cease(); for (const t of ['pointerup', 'pointercancel', 'keyup', 'blur']) removeEventListener(t, cease); clearTimeout(idle); clearTimeout(ending); ending = 0; emit('leave'); document.removeEventListener('keydown', keys); input.stop(); };
   app.replaceChildren(page); scrollTo(0, 0);
   if (fresh.length) introduce();
-  draw(); emit('open', { garden: id, board: B, ids: B.lines.length, couples: count('o') / 2 });
+  draw(); emit('open', { garden: id, place: n, board: B, ids: B.lines.length, couples: count('o') / 2 });
   if (!guide.open) toBoard();
 }
 

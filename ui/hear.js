@@ -8,7 +8,7 @@ const on = (name, f) => listen(name, e => { setTimeout(f, 0, e); });
 export function hear(yes) {
   sound.on(yes); sound.attach(document); let B = null;
   const span = ({ squares, dir }) => { const x = squares.map(q => (q % B.C + .5) / B.C), last = x.at(-1), d = .5 / B.C * dir[0]; return { from: x[0] - d, to: last + d }; };
-  on('open', e => sound.board(B = e.board)); on('leave', () => sound.board(B = null));
+  on('open', e => sound.board(B = e.board, e.place)); on('leave', () => sound.board(B = null));
   on('shade', e => { if (e.value) sound.play(e.value > 0 ? 'mow' : 'rake', span(e)); });
   on('hedge', e => { if (e.grown.length) sound.play('grow', { amount: e.grown.length }); else if (e.gone) sound.play('back', { amount: e.gone }); });
   on('empty', () => sound.play('post'));

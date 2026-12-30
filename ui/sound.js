@@ -1,15 +1,17 @@
 // The sound of the garden. Nothing is loaded: each sound is worked out as a row of numbers when first needed, then played.
 //
-// Pure part (runs in Node, tested there): tuneOf, phraseOf, makeSound, makeNote, makeDesk.
+// Pure part (runs in Node, tested there): tuneOf, phraseOf, makeSound, makeNote, makeSong, makeDesk.
 // The rest is a thin layer over Web Audio which may be missing or blocked at any time without anybody noticing.
 //
 //   sound.attach(document)                 once; silent until the first touch or key, pauses when the page is hidden
-//   sound.board(B)                         when a board opens (B from core/board.js)
+//   sound.board(B, song)                   when a board opens (B from core/board.js; song: its number in the overview, from 0)
 //   sound.play('grow', {amount, from, to}) see SOUNDS; from/to/pan run from 0 (left rim) to 1 (right rim)
 //   sound.play('pair', {pair: [a, b]})     two guests (numbers in B.people) have found each other; several at once queue up by themselves
 //   sound.finish(pairs, {after})           plays the phrase, `after` seconds from now; returns {length, beats: [{pair, at}]} in seconds from its start, with sound off as well
 //   sound.hush()                           stops everything softly
 //   sound.on(true | false)
+
+import { SONGS, notes } from './tunes.js';
 
 // ---------- chance that can be repeated ----------
 export function chance(seed) {
@@ -22,16 +24,18 @@ const hash = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.c
 // Five notes to the octave, without a semitone or a tritone between any two, each with a true fifth above its ground note:
 // whatever sounds together or one after the other, in any order, belongs to the same piece.
 export const SCALES = [[0, 2, 4, 7, 9], [0, 2, 5, 7, 9], [0, 2, 5, 7, 10], [0, 3, 5, 7, 10]];
-const GROUND = [55, 57, 58, 60, 62];                // G3 to D4, the lowest note of a board
+const HOME = [0, 5, 10, 3];                         // each of them is a scale of five in major, begun on another note: so far above its ground lies that home
+// [scale, ground, up]: a ground from G3 to D4, the lowest note of a board, and how far its home lies from C, at most a tone: so far the ending moves, and all is in one key.
+const KEYS = SCALES.flatMap((_, i) => [55, 56, 57, 58, 59, 60, 61, 62].map(g => [i, g, (g + HOME[i] - 54) % 12 - 6])).filter(k => Math.abs(k[2]) <= 2);
 export const SWEET = [3, 4, 5, 7, 8, 9, 12];        // intervals two people may make, in semitones
 const WIDE = [0, 4, 5, 7, 9, 12];                   // the further they look, the wider
 const pairKey = (a, b) => a < b ? a + ' ' + b : b + ' ' + a;
 
 // Every LINE of sight on the board gets its two notes when the board opens, couple or not. So nothing tells which are couples,
 // and the notes do not depend on the order of play. Two lines may share their notes only if they share a guest: those can never both be couples.
-export function tuneOf(B) {
-  const h = hash(B.rows.join('/')), scale = SCALES[h % SCALES.length], ground = GROUND[(h >>> 4) % GROUND.length];
-  const beat = 0.38 + (h >>> 9) % 5 * 0.015, notes = [];
+// `song`: which of the endings (tunes.js) is this garden's.
+export function tuneOf(B, song = 0) {
+  const h = hash(B.rows.join('/')), [i, ground, up] = KEYS[h % KEYS.length], scale = SCALES[i], notes = [];
   for (let o = 0; o < 2; o++) for (const s of scale) notes.push(ground + 12 * o + s);
   notes.push(ground + 24);
   const all = [];
@@ -54,29 +58,15 @@ export function tuneOf(B) {
     taken.push({ l, n: best });
     given.set(pairKey(l.a, l.b), [best.a, best.b]);
   }
-  return { scale, ground, beat, notesOf: (a, b) => given.get(pairKey(a, b)) ?? [ground + 12, ground + 19], given };
+  return { scale, ground, up, song: SONGS[song % SONGS.length], notesOf: (a, b) => given.get(pairKey(a, b)) ?? [ground + 12, ground + 19], given };
 }
 
-// The finished garden is read like the paper roll of a music box: a column is a beat, and the beat holds the couples whose first guest stands there,
-// down one column and up the next, as one mows. One couple in a beat walks, two hurry, more sound as small chords. Then home: the ground note under its fifth and octave.
-export const PHRASE = 3.4;
+// The ending: the garden's song. The couples lift their hats on its notes, from left to right and down one column and up the next, as one mows; the last chord is for all.
 export function phraseOf(B, pairs, tune = tuneOf(B)) {
   const at = pairs.map(([a, b]) => { if (a > b) [a, b] = [b, a]; const p = B.people[a], q = B.people[b]; return { pair: [a, b], r: p.r, c: Math.min(p.c, q.c) }; });
-  const cols = [...new Set(at.map(x => x.c))].sort((x, y) => x - y);
-  const beat = Math.min(tune.beat, PHRASE / Math.max(1, cols.length)), notes = [], beats = [];
-  cols.forEach((c, k) => {
-    const here = at.filter(x => x.c === c).sort((x, y) => (k % 2 ? y.r - x.r : x.r - y.r));
-    const groups = here.length > 4 ? Math.ceil(here.length / 2) : here.length;      // five or more: two couples at a time
-    here.forEach((x, i) => {
-      const slot = beat / groups, t = k * beat + Math.floor(i * groups / here.length) * slot, [m, n] = tune.notesOf(...x.pair);
-      const gap = here.length < 3 ? slot / 2 : 0.028, gain = (here.length < 3 ? 1 : 0.75) * (i ? 0.85 : 1);
-      notes.push({ at: t, midi: m, gain }, { at: t + gap, midi: n, gain: gain * 0.85 });
-      beats.push({ pair: x.pair, at: t });
-    });
-  });
-  const end = cols.length * beat + beat * 0.25, g = tune.ground;                      // a breath before the last chord
-  [[0, g, 0.95], [0.045, g + 7, 0.7], [0.09, g + 12, 0.8]].forEach(([d, midi, gain]) => notes.push({ at: end + d, midi, gain }));
-  return { notes, beats, end, length: end + 1 };
+  const cols = [...new Set(at.map(x => x.c))].sort((x, y) => x - y); at.sort((x, y) => x.c - y.c || (cols.indexOf(x.c) % 2 ? y.r - x.r : x.r - y.r) || x.pair[0] - y.pair[0]);
+  const all = notes(tune.song, tune.up), tops = all.filter(n => n.top).map(n => n.at), end = tops.pop();
+  return { notes: all, beats: at.map((x, i) => ({ pair: x.pair, at: tops[Math.floor(i * tops.length / at.length)] })), end, length: end + 1 };
 }
 
 // ---------- the sounds as numbers ----------
@@ -182,6 +172,21 @@ export function makeNote(midi, rate = 48000, seed = 1) {
   return settle(o, rate, NOTE_LEVEL, 0.0005);
 }
 
+// A whole song in one piece, on the same tine left to ring a little longer, in a small room.
+const RINGING = [[1, 1, 0.3], [2, 0.16, 0.14], [3, 0.04, 0.07], [5.4, 0.05, 0.02]], ROOM = [[0.031, 0.16], [0.047, 0.13], [0.071, 0.1], [0.113, 0.07], [0.167, 0.05]];
+export function makeSong(notes, rate = 48000) {
+  const o = new Float32Array(Math.ceil((Math.max(...notes.map(n => n.at)) + 2.2) * rate)), rise = rate * 0.003;
+  for (const n of notes) {
+    const f = hertz(n.midi), slow = Math.sqrt(440 / f), from = Math.round(n.at * rate), one = new Float32Array(Math.min(o.length - from, Math.round(rate * 2)));
+    for (const [m, g, d] of RINGING) ring(one, rate, f * m, g * n.gain, d * slow);
+    for (let i = 0; i < one.length; i++) o[from + i] += i < rise ? one[i] * i / rise : one[i];
+  }
+  const dry = o.slice(); for (const [d, g] of ROOM) for (let k = Math.round(d * rate), i = k; i < o.length; i++) o[i] += dry[i - k] * g;
+  for (let i = 0, k = Math.round(rate * 0.3); i < k; i++) o[o.length - 1 - i] *= i / k;
+  return settle(o, rate, SONG_LEVEL);
+}
+export const SONG_LEVEL = -19;
+
 // ---------- the desk: how much may sound at once ----------
 // Everything asked for passes here. It answers with a loudness, or 0 for "leave it out". Notes always pass, unless there are far too many.
 export const LIMITS = { voices: 12, family: 3, calm: 0.45, sink: 0.35, together: 0.8 };
@@ -273,14 +278,14 @@ export function createSound({ makeContext, clock = () => performance.now(), offl
   function finish(pairs, o = {}) {
     if (!B) return { length: 0, beats: [] };
     const p = phraseOf(B, pairs, tune);
-    if (ready()) quietly(() => { const t = (o.at ?? ctx.currentTime) + Math.max(0.03, o.after ?? 0); p.notes.forEach((n, i) => note(n.midi, t + n.at, n.gain, 0.35 + 0.3 * (i / p.notes.length))); });
+    if (ready()) quietly(() => { const t = (o.at ?? ctx.currentTime) + Math.max(0.03, o.after ?? 0); start('note', pick(`song ${tune.song.name} ${tune.up}`, 1, () => makeSong(p.notes, ctx.sampleRate)), { t, gain: 1 }); });
     return { length: p.length, beats: p.beats };
   }
   function show(visible) { hidden = !visible; if (!ctx) return; if (hidden) { hush(); quietly(() => ctx.suspend()); } else if (on && touched) { asked = clock(); quietly(() => ctx.resume()); } }
 
   return {
     play, finish, hush, touch,
-    board(board) { hush(); B = board; tune = board ? tuneOf(board) : null; },
+    board(board, song) { hush(); B = board; tune = board ? tuneOf(board, song) : null; },
     on(yes) { if (yes === undefined) return on; on = !!yes; if (on) { if (touched) touch(); } else if (ctx) { hush(); const c = ctx; setTimeout(() => { if (!on) quietly(() => c.suspend()); }, 150); } return on; },
     attach(doc) {
       if (!doc?.addEventListener) return;
