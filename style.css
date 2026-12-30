@@ -29,6 +29,7 @@
 
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--page); color: var(--ink); -webkit-text-size-adjust: 100%; }
+html:has(.play), html:has(.play) body { overscroll-behavior: none; }      /* a pull beside the garden does not load the page again either */
 h1, h2, h3, p, ul, ol { margin: 0; padding: 0; font-weight: normal; }
 ul, ol { list-style: none; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }

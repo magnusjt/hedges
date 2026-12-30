@@ -153,6 +153,8 @@ export function listen(host) {
   on(el, 'pointercancel', drop); on(el, 'lostpointercapture', drop);
   on(el, 'pointerleave', () => { hot = null; if (!g) { view.hover(null); gaze(-1); } });
   on(el, 'contextmenu', ev => ev.preventDefault());
+  // One finger on the garden draws: it never scrolls, nor pulls the page down to load it again. Two fingers may still pinch.
+  el.addEventListener('touchmove', ev => { if (ev.touches.length === 1 && ev.cancelable) ev.preventDefault(); }, { passive: false });
 
   // ---- keyboard ----
   function describe(q) {
