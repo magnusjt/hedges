@@ -144,10 +144,10 @@ async function garden(id) {
   el.setAttribute('aria-label', `${level.title}. ${B.C} columns, ${B.R} rows. ${count('o')} guests${count('x') ? `, ${count('x')} loners` : ''}${B.roses.length ? `, ${B.roses.length} roses` : ''}.`);
 
   // Beside the garden: a row of three names, and the text of one of them below. The rules stand open at first; what is opened or shut by hand stays so while one is here.
-  // Where there is no such column (`--column`), Help opens the same three in a sheet over the garden, and a rule that is new is shown in one before the garden is played.
+  // Where there is no such column (`--column`), Help opens the same three in a sheet over the garden. A rule that is new is shown in a sheet before the garden is played, on every screen.
   const kinds = ['base', ...(count('x') ? ['loner'] : []), ...(B.roses.length ? ['rose'] : [])], met = store.get('met', []), fresh = kinds.filter(k => !met.includes(k));
   const column = () => getComputedStyle(page).getPropertyValue('--column').trim() === '1', known = () => store.set('met', [...new Set([...store.get('met', []), ...kinds])]);
-  const TOPICS = [['ruled', 'Rules', () => [rules(B, fresh)]], ['how', 'Controls', () => { const [m, t] = ['mouse', 'touch'].map(k => html(`<div class="for-${k}"></div>`)); m.append(controls('mouse'), html('<h3>Keyboard</h3>'), keyboard()); t.append(controls('touch')); return [m, t]; }],
+  const TOPICS = [['ruled', 'Rules', () => [rules(B)]], ['how', 'Controls', () => { const [m, t] = ['mouse', 'touch'].map(k => html(`<div class="for-${k}"></div>`)); m.append(controls('mouse'), html('<h3>Keyboard</h3>'), keyboard()); t.append(controls('touch')); return [m, t]; }],
     ...hintsFor(level).length ? [['hints', 'Hints', () => [html('<p>Techniques for this garden, the easiest first.</p>'), hints(level)]]] : []];
   // One row of names and the text of the one that is open below it; drawn when asked for.
   const topics = more => { const row = html(`<div class="tabs">${TOPICS.map(([c, name]) => `<button type="button" data-topic="${c}">${name}</button>`).join('')}${more}</div>`), body = html('<div class="text-of"></div>'), all = [...row.querySelectorAll('[data-topic]')];
@@ -297,7 +297,7 @@ async function garden(id) {
 
   leave = () => { cease(); for (const t of ['pointerup', 'pointercancel', 'keyup', 'blur']) removeEventListener(t, cease); clearTimeout(idle); clearTimeout(ending); ending = 0; emit('leave'); document.removeEventListener('keydown', keys); input.stop(); };
   app.replaceChildren(page); scrollTo(0, 0);
-  if (fresh.length) { if (column() && !fresh.includes('base')) known(); else introduce(); }
+  if (fresh.length) introduce();
   draw(); emit('open', { garden: id, board: B, ids: B.lines.length, couples: count('o') / 2 });
   if (!guide.open) toBoard();
 }
