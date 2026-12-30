@@ -166,7 +166,7 @@ async function garden(id) {
     const first = fresh.includes('base'), pages = first ? [
       ['Rules', 'ruled', () => [rules(B)]],
       ['Controls', 'how', () => ['mouse', 'touch'].map(k => { const d = html(`<div class="for-${k}"></div>`); d.append(controls(k)); return d; })],
-      [column() ? 'Finding this again' : 'Help', 'where', () => [html(column() ? '<p>Rules, Controls and Hints are always to the right of the garden. The keyboard shortcuts are under Controls, and Hints has the techniques for each garden.</p>' : '<p>You can open Help at the top right at any time to see the rules and the controls again. It also has hints with the techniques for each garden.</p>')]],
+      [column() ? 'Finding help' : 'Help', 'where', () => [html(column() ? '<p>Rules, Controls and Hints are always to the right of the garden. If you prefer to use the keyboard, shortcuts are under Controls.</p>' : '<p>You can open Help at the top right at any time to see the rules and the controls again. It also has hints with the techniques for each garden.</p>')]],
     ] : [[fresh.length > 1 ? 'New rules' : 'New rule', 'ruled', () => [newRules(B, fresh)]]];
     const show = i => {
       const [name, c, fill] = pages[i], last = i === pages.length - 1, body = html(`<div class="text-of ${c}"></div>`), foot = html(`<div class="foot">${i ? '<button type="button" class="text prev">Back</button>' : ''}<button type="button" class="on ${last ? 'close' : 'next-page'}" autofocus>${last ? 'Start' : 'Next'}</button></div>`);
