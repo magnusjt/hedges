@@ -16,8 +16,10 @@ const MOWN = [0, 1, 2, 3].map(k => `<rect class="in${k % 2 ? 2 : ''}" x="${k * 5
 const plot = state => { const n = { solved: 8, begun: 4 }[state] ?? 0, full = state === 'solved';
   return `<svg class="plot" viewBox="-24 -24 248 248"><rect class="bed" width="200" height="200"/>${full ? `<g class="mown">${MOWN}</g>` : `<path class="rim" d="M0 0H200V200H0Z"/><g class="posts">${POSTS}</g>`}${PIECES.slice(0, n).map(p => p.hedge).join('')}${full ? PIECES.map(p => p.flowers).join('') : ''}</svg>`; };
 
-// Difficulty as a stretch of hedge: eleven posts, and one piece of hedge for every point of ten.
-const reach = n => `<svg class="reach-of-ten" viewBox="-6 -7 132 14"><path class="to-go" d="M${n * 12} 0H120.1"/>${n ? `<path class="deep" d="M0 0H${n * 12}"/><path class="leafy" d="M1 -1H${n * 12}"/>` : ''}</svg>`;
+// Difficulty as leaves, one for every point, from green to red. Only those it is worth: an empty place would look like something still to be done.
+// A leaf is folded along the middle: one half in the light, one in the shade, pointed at both ends.
+const tone = i => { const t = i * 4 / 9, a = Math.min(3, Math.floor(t)); return `color-mix(in oklab, var(--leaf${a + 1}) ${Math.round(100 * (1 - t + a))}%, var(--leaf${a + 2}))`; };
+const leaves = n => `<svg class="leaves" viewBox="0 0 ${n * 17.5 + 3} 24" style="--n:${n}">${Array.from({ length: n }, (_, i) => `<g style="--tone:${tone(i)}" transform="translate(${i * 17.5 + 10} 12) rotate(${34 + (i * 5 % 3 - 1) * 7})"><path class="stem" d="M0 6Q0 10-2.500 12.500"/><path class="lit" d="M0 8.500C-7.500 5-7.500-4 1.500-12.500C.5-6 .3 1 0 8.500Z"/><path class="shade" d="M0 8.500C7 5.500 8.500-4 1.500-12.500C.5-6 .3 1 0 8.500Z"/></g>`).join('')}</svg>`;
 
 // all: [{ id, title, state: 'solved' | 'begun' | 'open' | 'locked', next }]
 export function overview(title, all) {
@@ -30,7 +32,7 @@ export function overview(title, all) {
     const li = document.createElement('li'), open = l.state !== 'locked', a = document.createElement(open ? 'a' : 'span'), n = `<span class="no">${i + 1}</span>`;
     li.className = l.state + (l.next ? ' next' : ''); if (open) a.href = '#/' + l.id;
     const words = { solved: ', solved', begun: ', started', open: '', locked: ', locked' }[l.state];
-    a.innerHTML = `<span class="sheet" aria-hidden="true">${open ? plot(l.state) : ''}${n}</span>${open ? `<span class="label" aria-hidden="true"><span class="title"><span class="name"></span></span><span class="hard" title="Difficulty ${l.difficulty} of 10">${reach(l.difficulty)}</span>${l.state === 'begun' ? '<span class="state">Started</span>' : ''}</span>` : ''}<span class="read">${i + 1}${open ? `. <span class="name"></span>, difficulty ${l.difficulty} of 10` : ''}${words}${l.next ? ', next' : ''}</span>`;
+    a.innerHTML = `<span class="sheet" aria-hidden="true">${open ? plot(l.state) : ''}${n}</span>${open ? `<span class="label" aria-hidden="true"><span class="title"><span class="name"></span></span><span class="hard" title="Difficulty ${l.difficulty} of 10">${leaves(l.difficulty)}</span>${l.state === 'begun' ? '<span class="state">Started</span>' : ''}</span>` : ''}<span class="read">${i + 1}${open ? `. <span class="name"></span>, difficulty ${l.difficulty} of 10` : ''}${words}${l.next ? ', next' : ''}</span>`;
     a.querySelectorAll('.name').forEach(e => { e.textContent = l.title; }); li.append(a); ol.append(li);
   });
   let on = null, moving = [];
