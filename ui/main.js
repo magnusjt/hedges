@@ -143,20 +143,22 @@ async function garden(id) {
   const count = k => B.people.filter(p => p.kind === k).length;
   el.setAttribute('aria-label', `${level.title}. ${B.C} columns, ${B.R} rows. ${count('o')} guests${count('x') ? `, ${count('x')} loners` : ''}${B.roses.length ? `, ${B.roses.length} roses` : ''}. H: rules.`);
 
-  // Beside the garden: three folds in a column of their own. The rules stand open until a garden with the same rules has been solved; what is opened or shut by hand stays so while one is here.
+  // Beside the garden: a row of three names, and the text of one of them below. The rules stand open at first; what is opened or shut by hand stays so while one is here.
   // Where there is no such column (`--column`), Help opens the same three in a sheet over the garden, and a rule that is new is shown in one before the garden is played.
-  const kinds = ['base', ...(count('x') ? ['loner'] : []), ...(B.roses.length ? ['rose'] : [])], met = store.get('met', []), fresh = kinds.filter(k => !met.includes(k)), learning = kinds.some(k => !store.get('known', []).includes(k));
+  const kinds = ['base', ...(count('x') ? ['loner'] : []), ...(B.roses.length ? ['rose'] : [])], met = store.get('met', []), fresh = kinds.filter(k => !met.includes(k));
   const column = () => getComputedStyle(page).getPropertyValue('--column').trim() === '1', known = () => store.set('met', [...new Set([...store.get('met', []), ...kinds])]);
   const TOPICS = [['ruled', 'Rules', () => [rules(B, fresh)]], ['how', 'Controls', () => { const [m, t] = ['mouse', 'touch'].map(k => html(`<div class="for-${k}"></div>`)); m.append(controls('mouse'), html('<h3>Keyboard</h3>'), keyboard()); t.append(controls('touch')); return [m, t]; }],
     ...hintsFor(level).length ? [['hints', 'Hints', () => [html('<p>Techniques for this garden, the easiest first.</p>'), hints(level)]]] : []];
-  const folds = TOPICS.map(([c, name, fill]) => { const f = html(`<details class="fold ${c}"><summary>${name}${c === 'ruled' ? cap('H') : ''}</summary></details>`), full = () => { if (f.open && !f.children[1]) f.append(...fill()); }; f.addEventListener('toggle', full); f.open = c === 'ruled' && learning; full(); return f; }), ruled = folds[0];      // drawn when first asked for
-  aside.append(...folds);
+  // One row of names and the text of the one that is open below it; drawn when asked for.
+  const topics = more => { const row = html(`<div class="tabs">${TOPICS.map(([c, name]) => `<button type="button" data-topic="${c}">${name}</button>`).join('')}${more}</div>`), body = html('<div class="text-of"></div>'), all = [...row.querySelectorAll('[data-topic]')];
+    const to = c => { all.forEach(b => b.setAttribute('aria-pressed', b.dataset.topic === c)); body.className = 'text-of ' + c; body.hidden = !c; body.replaceChildren(...c ? TOPICS.find(t => t[0] === c)[2]() : []); body.scrollTop = 0; }; return { row, body, all, to, get open() { return all.find(b => b.getAttribute('aria-pressed') === 'true')?.dataset.topic ?? ''; } }; };
+  const beside = topics(''), turn = c => beside.to(beside.open === c ? '' : c);      // pressed again, a name shuts its text
+  beside.all[0].append(html(cap('H'))); beside.all.forEach(b => { b.onclick = ev => { turn(b.dataset.topic); if (ev.detail) toBoard(); }; }); beside.to('ruled'); aside.append(beside.row, beside.body);
   const guide = $('.guide');
   function help(topic = 'ruled') {
     guide.className = 'guide tall'; guide.setAttribute('aria-label', 'Help');
-    guide.replaceChildren(html(`<div class="tabs">${TOPICS.map(([c, name]) => `<button type="button" data-topic="${c}">${name}</button>`).join('')}<button type="button" class="close" aria-label="Close">${icon('close')}</button></div>`), html('<div class="text-of"></div>'));
-    const body = guide.lastElementChild, to = c => { guide.querySelectorAll('[data-topic]').forEach(b => b.setAttribute('aria-pressed', b.dataset.topic === c)); body.className = 'text-of ' + c; body.replaceChildren(...TOPICS.find(t => t[0] === c)[2]()); body.scrollTop = 0; };
-    guide.querySelectorAll('[data-topic]').forEach(b => { b.onclick = () => to(b.dataset.topic); }); to(topic); guide.showModal();
+    const t = topics(`<button type="button" class="close" aria-label="Close">${icon('close')}</button>`); guide.replaceChildren(t.row, t.body);
+    t.all.forEach(b => { b.onclick = () => t.to(b.dataset.topic); }); t.to(topic); guide.showModal();
   }
   function introduce() {
     toBoard();                                                     // where the focus goes back to
@@ -222,7 +224,7 @@ async function garden(id) {
     now = 0; if (!play.done) { if (play.steps.length) store.set(key, play.save()); else store.drop(key); return draw(); }
     // Solved. That is remembered for good; the way there is not, and there is nothing to undo.
     play.forget(); store.drop(key); if (!isDone(id)) { store.set('done', [...store.get('done', []), id]); blooms.push(id); }
-    store.set('known', [...new Set([...store.get('known', []), ...kinds])]); draw();
+    draw();
   };
   const act = f => { if (f()) changed(); };
   // undo and the like: everything at once, for nobody waits to see again what he has seen
@@ -259,10 +261,6 @@ async function garden(id) {
   const toBoard = () => el.focus({ preventScroll: true });
   page.addEventListener('click', ev => { const b = ev.target.closest('.undo, .redo, .restart, .replay, .one, .pens button'); if (b && (ev.detail > 0 || b.hidden || b.disabled || getComputedStyle(b).visibility === 'hidden')) toBoard(); });
 
-  // Pressed with the mouse, a fold gives the keys back to the garden; in the column it is brought into sight whole.
-  for (const d of folds) { d.firstElementChild.addEventListener('click', ev => { if (ev.detail) toBoard(); }); d.addEventListener('toggle', () => { if (d.open && laid) d.scrollIntoView({ block: 'nearest' }); }); }
-  let laid = false; requestAnimationFrame(() => setTimeout(() => { laid = true; }));
-
   const keys = ev => {
     if (options.open) { if (ev.key === 'Escape') shut(options); return; }
     if (guide.open) { if (/^[h?]$/i.test(ev.key)) guide.close(); return; }      // Escape shuts it by itself
@@ -273,7 +271,7 @@ async function garden(id) {
     else if (mod || ev.altKey) return;
     else if (/^[1-7]$/.test(k)) { if (!play.done) take([0, ...COLOURS][k - 1]); }
     else if (k === 'm') { if (!$('.one').hidden) one(); }
-    else if (k === 'h' || k === '?') { if (column()) ruled.open = !ruled.open; else help(); }
+    else if (k === 'h' || k === '?') { if (column()) turn('ruled'); else help(); }
     else if (k === 'escape') location.hash = '#/';
     // The board's own keys work wherever the focus is, except that moving and Space belong to what has it: rules being read, a button.
     else if (!el.contains(ev.target) && (/^[cwasd]$/.test(k) || ev.target === document.body && /^arrow|^ $|^enter$/.test(k))) { input.key(ev); toBoard(); }

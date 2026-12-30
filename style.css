@@ -165,7 +165,6 @@ kbd { flex: none; font: 600 11px/1 ui-monospace, Consolas, Menlo, monospace; col
 .touch .guide > .on:focus-visible { outline: none; } .text-of.hints { padding-top: .7rem; } @media (max-width: 359px) { .guide:not(.tall) .items div { grid-template-columns: 72px minmax(0, 1fr); } }
 .new { margin-left: .6em; padding: .05em .45em .1em; border: 1.5px solid currentColor; border-radius: 3px; font-size: .78rem; font-weight: normal; vertical-align: 2px; }
 aside { display: none; container-type: inline-size; grid-area: rules; }
-.fold { border-top: 1px solid var(--hair); } .fold summary { cursor: pointer; padding: .5rem 0; } .fold summary::marker { color: var(--soft); } .fold kbd { margin-left: .6em; }
 .items { margin: .8rem 0 1.2rem; display: grid; gap: 1.5rem; } .items div { display: grid; grid-template: auto 1fr / clamp(72px, 28cqw, 124px) minmax(0, 1fr); column-gap: 16px; } .items figure { margin: .15rem 0 0; grid-area: 1 / 1 / 3 / 2; } .items .garden { height: auto; overflow: hidden; border-radius: 3px; } .items dt { grid-column: 2; font-size: 1.06rem; font-weight: 600; line-height: 1.25; } .items dd { grid-column: 2; margin: .15rem 0 0; font-size: .94rem; line-height: 1.36; color: var(--soft); }
 .rules dd { color: var(--ink); } .rules > figure { margin: 0 0 1.2rem; max-width: 260px; } .rules figcaption { font-size: 1.06rem; font-weight: 600; margin-bottom: .4rem; } .rules > figure .garden { height: auto; }
 .hints p { font-size: .92rem; color: var(--soft); }
@@ -175,14 +174,14 @@ aside { display: none; container-type: inline-size; grid-area: rules; }
 @media (min-width: 560px) and (min-height: 521px) { .what { padding-top: 7px; } }
 @media (min-width: 1080px), (min-width: 800px) and (min-height: 521px) and (orientation: landscape) {
   /* The column takes the width the garden can not use, up to 440px. */
-  /* One column beside the garden holds all there is to read and to press, and the folds open in it. So the garden has the whole height and never moves. */
+  /* One column beside the garden holds all there is to read and to press, and the texts open in it. So the garden has the whole height and never moves. */
   :root { --side: clamp(324px, 100vw - 100dvh - 32px, 440px); --room: min(100vw - var(--side) - 44px, 100dvh - 12px); --top: 16px; --right: calc((100vw - var(--room) - var(--side) - 20px) / 2); }
   .play { --column: 1; height: 100dvh; grid-template: auto auto 52px minmax(62px, auto) minmax(0, 1fr) / var(--room) var(--side); grid-template-areas: "stage head" "stage pens" "stage bar" "stage below" "stage rules"; justify-content: center; column-gap: 20px; }
   .play header { flex-wrap: wrap; padding: 16px 0 26px; gap: 0; } .what { order: 5; flex: 1 0 100%; display: block; padding-top: 0; } .play .hard { display: inline-block; margin-right: .9rem; vertical-align: middle; } .what .leaves { margin: .35rem 0 .15rem; } .what .before { vertical-align: middle; line-height: 1.2; } .play h1 { font-size: 1.7rem; line-height: 1.2; } .play .back { margin-left: -8px; }
   .pens, .bar { max-width: none; padding: 0; } .pens { padding-bottom: 14px; }
   .play .below { position: relative; justify-content: flex-start; text-align: left; padding: 4px 0; height: 62px; } .play .one { margin-left: auto; }
   .play.finished .below { width: 100%; max-width: none; margin: 0 0 20px; }
-  .play aside { display: block; overflow-y: auto; overscroll-behavior: contain; padding: 0 2px 16px 0; } .help { display: none; }
+  .play aside { display: flex; flex-direction: column; min-height: 0; } .play aside .tabs { padding: 0; } .play aside .tabs button { padding: 0 .9rem; } .tabs kbd { margin-left: .5em; } .play aside .text-of { padding: 0 2px 16px 0; } .play aside .text-of.hints { padding-top: .7rem; } .help { display: none; }
 }
 @media (max-width: 719px) { .items { margin-top: .4rem; gap: 1rem; } .below:has(.one:not([hidden])) { gap: .6rem; } .say { font-size: .88rem; line-height: 1.2; } }
 @media (max-width: 359px) { .pens button { font-size: .88rem; gap: 4px; } .pens div:first-child i { width: 18px; height: 18px; } .say { font-size: .8rem; line-height: 1.15; } }

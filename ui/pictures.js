@@ -1,4 +1,4 @@
-// Small pictures for the folds beside the garden, in the game's own drawing, and the list they stand in.
+// Small pictures for Rules, Controls and Hints, in the game's own drawing, and the list they stand in.
 import { readBoard, INSIDE, OUTSIDE, COLOURS } from '../core/board.js';
 import { noMarks, read } from '../core/marks.js';
 import { BoardView } from './board-view.js';
