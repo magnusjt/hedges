@@ -112,7 +112,7 @@ async function garden(id) {
   const page = html(`<div class="play">
     <header><a class="back" href="#/">${icon('back')}<span>All gardens</span>${cap('Esc')}</a><div class="what"><h1><span class="no">${n + 1}</span> <span class="name"></span></h1><p class="hard">Difficulty ${level.difficulty} of 10</p></div></header>
     <div class="stage"><div class="board" tabindex="0" role="application" aria-roledescription="garden" aria-describedby="say read"></div></div>
-    <div class="below"><div class="won" aria-hidden="true"><p class="bloom">Solved</p>${garland()}<p class="tally"></p></div><p class="say" id="say" role="status"></p><p class="read" id="read" role="status"></p><button type="button" class="text one" hidden><span></span>${cap('M')}</button><a class="on" hidden><span></span>${cap('Enter')}</a></div>
+    <div class="below"><div class="won" aria-hidden="true"><p class="bloom">Solved</p><p class="tally"></p>${garland()}</div><p class="say" id="say" role="status"></p><p class="read" id="read" role="status"></p><button type="button" class="text one" hidden><span></span>${cap('M')}</button><a class="on" hidden><span></span>${cap('Enter')}</a></div>
     <div class="pens" role="group" aria-label="Draw with"><div>${[0, 1, 2].map(swatch).join('')}</div><div>${[3, 4, 5, 6].map(swatch).join('')}</div></div>
     <div class="bar"><button type="button" class="undo" title="Undo (Z)">${icon('undo')}<span>Undo</span>${cap('Z')}</button><button type="button" class="redo" title="Redo (Y)">${icon('redo')}<span>Redo</span>${cap('Y')}</button><button type="button" class="restart">Restart</button></div>
     <aside aria-label="Rules, controls and hints"></aside></div>`);
@@ -169,14 +169,15 @@ async function garden(id) {
     if (c) { grownAt = Math.max(grownAt, performance.now() + c.ms); happened(c, st, course); if (c.closes && !quick) finish(); }
     course = null; quick = false;
     if (shown) return;
-    page.classList.toggle('finished', play.done);
+    // Solved before and nothing drawn since: the garden is empty and ready, and the section still says that it is solved.
+    const again = !play.done && isDone(id) && play.empty; page.classList.toggle('finished', play.done); page.classList.toggle('again', again);
     $('.undo').disabled = !play.canUndo; $('.redo').disabled = !play.canRedo; $('.restart').disabled = !play.steps.length;
-    told = play.done ? 'Solved.' : faults.length ? fault(B, play.view, faults[now]) : '';
+    told = play.done || again ? 'Solved.' : faults.length ? fault(B, play.view, faults[now]) : '';
     tell(told || hint()); say.classList.toggle('quiet', !!faults.length);
     const one = $('.one'), label = faults.length > 1 ? `${now + 1} of ${faults.length}` : '';
     one.hidden = !label; one.firstElementChild.textContent = label; if (label) one.setAttribute('aria-label', `${label}, show the next`);
-    const go = $('a.on'); go.hidden = !play.done;
-    if (play.done) { const { ids, is, open } = way(); $('.tally').textContent = `${ids.filter(is).length} of ${ids.length}`; const left = ids.filter(id => open.has(id) && !is(id)), to = levels.find(l => l.id === (left.find(id => ids.indexOf(id) > n) ?? left[0])) ?? (left.length ? null : levels[n + 1]); go.href = to ? '#/' + to.id : '#/'; go.firstElementChild.textContent = to ? `Next: ${to.title}` : 'All gardens'; }
+    const go = $('a.on'); go.hidden = !play.done && !again;
+    if (play.done || again) { const { ids, is, open } = way(); $('.tally').textContent = `${ids.filter(is).length} of ${ids.length}`; const left = ids.filter(id => open.has(id) && !is(id)), to = levels.find(l => l.id === (left.find(id => ids.indexOf(id) > n) ?? left[0])) ?? (left.length ? null : levels[n + 1]); go.href = to ? '#/' + to.id : '#/'; go.firstElementChild.textContent = to ? `Next: ${to.title}` : 'All gardens'; }
   }
   const changed = () => {
     now = 0; if (!play.done) { if (play.steps.length) store.set(key, play.save()); else store.drop(key); return draw(); }
@@ -226,8 +227,9 @@ async function garden(id) {
   let news = '';                                                   // a rule that is new here and is not in sight
   function layStage() {
     if (!stacked()) return page.style.removeProperty('--stage');
+    const again = page.classList.contains('again'); page.classList.remove('again');      // the garden is as large as if it had never been solved
     const was = ruled.open, high = e => e.getBoundingClientRect().height, rows = B.R + view.band / 50, cols = B.C + view.band / 50, whole = Math.min(page.clientWidth, cols * 150) / cols * rows;
-    ruled.open = learning; const fixed = high($('header')) + high($('.pens')) + high($('.bar')) + high($('.below')), one = high(how.firstElementChild) + 2, room = innerHeight - fixed, all = room - one - (learning ? high(text) + 12 : one + 10), first = learning ? room - one - high(text.firstElementChild) - 12 : all, open = all / rows < 40 && !store.get('known', []).length ? first : all; ruled.open = was;      // before anything is solved at least the first rule is in sight
+    ruled.open = learning; const fixed = high($('header')) + high($('.pens')) + high($('.bar')) + high($('.below')), one = high(how.firstElementChild) + 2, room = innerHeight - fixed, all = room - one - (learning ? high(text) + 12 : one + 10), first = learning ? room - one - high(text.firstElementChild) - 12 : all, open = all / rows < 40 && !store.get('known', []).length ? first : all; ruled.open = was; page.classList.toggle('again', again);      // before anything is solved at least the first rule is in sight
     const full = Math.min(whole, room), h = full <= open || open / rows < 40 ? full : open; page.style.setProperty('--stage', Math.floor(h + Math.max(0, Math.min(28, (h <= open ? open : room) - h))) + 'px');
   }
   // Pressed with the mouse, a fold gives the keys back to the garden; in the column it is brought into sight whole.
