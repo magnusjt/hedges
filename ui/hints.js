@@ -19,7 +19,12 @@ export const TECHNIQUES = {
   beside: ['Two views side by side', 'When two guests see each other, all the squares between them are on the same side of the hedge. If two such views run side by side for two squares or more, one is inside and the other is outside. Otherwise there would be a 2x2 of one kind.'],
   ahead: ['A few steps ahead', 'Somewhere you may have to ask what happens if a square is inside, and follow it for a few steps until a rule breaks.'],
 };
-export const hintsFor = level => Object.keys(TECHNIQUES).filter(k => level.techniques?.includes(k)).map(k => [k, TECHNIQUES[k][0], k === 'partner' && level.techniques.includes('number') ? 'A guest without a number who has a partner sees nobody else. If only one possible partner is left, they see that one.' : TECHNIQUES[k][1]]);
+// The same techniques where some guests have a number.
+const NUMBERED = {
+  partner: 'A guest without a number who has a partner sees nobody else. If only one possible partner is left, they see that one.',
+  four: 'If none of the four has a number, they pair up with each other, either side by side or one above the other.',
+};
+export const hintsFor = level => Object.keys(TECHNIQUES).filter(k => level.techniques?.includes(k)).map(k => [k, TECHNIQUES[k][0], level.techniques.includes('number') && NUMBERED[k] || TECHNIQUES[k][1]]);
 
 // The situation each one speaks of, in the game's own drawing: people; ground (# inside, - outside, a b draft colours, . not known); the window [left, top, right, bottom] in squares; pairs;
 // `wrong`: the post where a rule is broken, ringed as in play. Hedge stands between ground of two kinds and round what is inside at the edge.
