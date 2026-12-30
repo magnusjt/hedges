@@ -13,6 +13,7 @@ import { emit } from './events.js';
 import { hear, heard } from './hear.js';
 import { phraseOf } from './sound.js';
 import { blossom, garland } from './art.js';
+import { toCode, fromCode } from '../core/code.js';
 
 const app = document.getElementById('app');
 // What the player holds: 'mouse', 'touch' or 'keys'. The keys are written on the buttons, except where there is only touch.
@@ -67,7 +68,7 @@ let from = null, blooms = [];                                      // the garden
 async function list() {
   leave(); leave = () => {}; document.title = TITLE; document.body.className = 'at-list';
   const { is, open, on } = way(), all = levels.map(l => ({ ...l, state: is(l.id) ? 'solved' : !open.has(l.id) ? 'locked' : standing(store.get('board:' + l.id)) ? 'begun' : 'open', next: l.id === on }));
-  const { page, lay, step, arrive, skip } = overview(TITLE, all), $ = s => page.querySelector(s), link = id => id ? $(`.plans a[href="#/${id}"]`) : null, sheet = settingsBox(() => {}); page.append(sheet);
+  const { page, lay, step, arrive, skip } = overview(TITLE, all), $ = s => page.querySelector(s), link = id => id ? $(`.plans a[href="#/${id}"]`) : null, sheet = settingsBox(() => {}); sheet.querySelector('.credits').before(progress()); page.append(sheet);
   app.replaceChildren(page); lay(); scrollTo(0, 0);
   const keys = ev => {
     skip(); if (sheet.open) { if (ev.key === 'Escape') shut(sheet); return; } if (ev.ctrlKey || ev.metaKey || ev.altKey || !/^(Arrow|Home$|End$)/.test(ev.key)) return; ev.preventDefault();
@@ -80,6 +81,27 @@ async function list() {
   if (end > innerHeight - 20) { const [t, e] = end - top < innerHeight - 40 ? [top, end] : [box[0].top, box[0].bottom]; scrollTo(0, (t + e - innerHeight) / 2); }
   arrive(blooms.splice(0).map(id => all.findIndex(l => l.id === id)).filter(i => i >= 0));
   if (by === 'keys') a?.focus({ preventScroll: true });
+}
+
+// The solved gardens as a code, to take to another browser. A code brought in only ever adds.
+function progress() {
+  const code = toCode(store.get('done', [])), box = html(`<section class="progress"><h2>Progress</h2>
+    ${code ? `<p id="about-code">This code holds the puzzles you have solved, but not half-finished ones.</p><div><input class="code" readonly aria-label="Your code" aria-describedby="about-code" value="${code}"><button type="button">Copy</button></div>` : ''}
+    <form><label for="bring">Have a code from another device?</label><div><input id="bring" class="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Paste it here" aria-describedby="brought"><button>Add</button></div><p id="brought" role="status"></p></form></section>`);
+  const own = box.querySelector('[readonly]'), copy = box.querySelector('button[type=button]'), form = box.querySelector('form'), say = t => { form.querySelector('[role=status]').textContent = t; };
+  if (own) {
+    own.onfocus = () => own.select();
+    copy.onclick = async () => { try { await navigator.clipboard.writeText(code); } catch { own.focus(); own.select(); if (!document.execCommand('copy')) return; } copy.textContent = 'Copied'; setTimeout(() => { copy.textContent = 'Copy'; }, 2000); };
+  }
+  form.onsubmit = async ev => {
+    ev.preventDefault(); const text = form.querySelector('input').value; if (!text.trim()) return;
+    const ids = fromCode(text), done = store.get('done', []), more = ids?.filter(id => !done.includes(id)) ?? [];
+    if (!ids) return say('This is not a valid code. Check that all of it was copied.');
+    if (!more.length) return say('You have already solved all the puzzles in this code.');
+    store.set('done', [...done, ...more]); await list();
+    const sheet = document.querySelector('.settings'); sheet.open = true; sheet.querySelector('#brought').textContent = `${more.length} solved ${more.length > 1 ? 'puzzles' : 'puzzle'} added.`;
+  };
+  return box;
 }
 
 // Settings: the same link at the same place of the screen in the overview and in a garden. A press beside the open sheet meets the link itself, which reaches over the whole screen then, and shuts it.
