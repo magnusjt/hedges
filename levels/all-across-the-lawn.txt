@@ -4,6 +4,6 @@ oo.o.o...
 x.ooxoo..
 o.......o
 ....o.oo.
-oo.......
+oo.....x.
 o.....xoo
 o.o.oo..o

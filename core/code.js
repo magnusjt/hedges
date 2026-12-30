@@ -6,7 +6,7 @@ export const PLACES = [
   'striped-lawn', 'two-couples', 'wallflowers', 'receiving-line', 'two-parasols', 'a-seat-between', 'the-longer-table', 'between-the-tables', 'three-roses',
   'parasol-in-the-way', 'rose-walk', 'two-benches', 'between-the-flower-beds', 'narrow-garden', 'there-and-back', 'two-paths', 'three-a-side', 'three-avenues',
   'through-the-middle', 'passing-the-plate', 'tea-for-twelve', 'three-abreast', 'wedding-party', 'card-tables', 'the-maypole', 'five-to-a-table',
-  'one-after-another', 'bench-by-the-roses', 'window-seats', 'right-across-the-lawn', 'two-long-tables', 'quadrille-in-sixes', 'corner-card-tables',
+  'one-after-another', 'bench-by-the-roses', 'window-seats', 'right-across-the-lawn', 'two-long-tables', 'quadrille-in-sixes', 'corner-card-tables', 'all-across-the-lawn', 'longways-for-many', 'plates-to-pass',
 ];
 const SIGNS = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';                       // without I, L, O and U, which are misread
 // Two characters at the end. 1021 is a prime below 32 x 32: any one wrong character and any two neighbours that have changed places are caught.
