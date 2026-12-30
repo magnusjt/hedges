@@ -1,7 +1,7 @@
 // The board as it is printed: squares, posts, sides, people, and who stands in line with whom.
 // Nothing here knows an answer.
 //
-// Rows of text: "." empty, "o" guest, "x" loner, "r" rose (a thing: it hides nobody).
+// Rows of text: "." empty, "o" guest, "2" "3" guest who sees so many, "x" loner, "r" rose (a thing: it hides nobody).
 // Sides are numbered: first the horizontal ones row by row, then the upright ones row by row.
 // Square number N (one past the last) stands for the world outside the garden.
 
@@ -13,7 +13,7 @@ export function readBoard(text) {
   const rows = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
   const R = rows.length, C = rows[0]?.length ?? 0;
   if (!R || rows.some(l => l.length !== C)) throw new Error('The rows of a board must be equally long.');
-  if (rows.some(l => /[^.oxr]/.test(l))) throw new Error('Unknown sign on a board.');
+  if (rows.some(l => /[^.oxr23]/.test(l))) throw new Error('Unknown sign on a board.');
 
   const N = R * C, posts = (R + 1) * (C + 1), across = (R + 1) * C;
   const square = (r, c) => r * C + c;
@@ -34,7 +34,7 @@ export function readBoard(text) {
   const people = [], personAt = new Array(N).fill(-1), roses = [];
   rows.forEach((l, r) => [...l].forEach((kind, c) => {
     if (kind === 'r') roses.push({ r, c });
-    else if (kind !== '.') { personAt[square(r, c)] = people.length; people.push({ r, c, kind, lines: [] }); }
+    else if (kind !== '.') { personAt[square(r, c)] = people.length; people.push({ r, c, kind: kind === 'x' ? 'x' : 'o', need: { x: 0, o: 1 }[kind] ?? +kind, lines: [] }); }
   }));
 
   // A line joins two people with nobody between them in a row or a column.

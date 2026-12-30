@@ -32,8 +32,8 @@ export function breaches(B, f, marks) {
   B.people.forEach((p, i) => {
     const seen = p.lines.filter(l => f.view[l] === 1).length, maybe = p.lines.filter(l => f.view[l] === 0).length;
     if (p.kind === 'x') { if (seen) out.push({ kind: 'loner-seen', person: i }); return; }
-    if (seen > 1) out.push({ kind: 'sees-two', person: i });
-    if (!seen && !maybe) out.push({ kind: 'sees-nobody', person: i });
+    if (seen > p.need) out.push({ kind: 'sees-two', person: i });
+    if (seen + maybe < p.need) out.push({ kind: 'sees-nobody', person: i });
   });
 
   marks.lines.forEach((v, l) => { if (v && f.view[l] === -1) out.push({ kind: 'couple-parted', line: l }); });

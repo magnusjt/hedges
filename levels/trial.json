@@ -1,0 +1,11 @@
+[
+ {"id":"trial-first-twos","title":"Five twos","difficulty":1,"techniques":["number","numedge"]},
+ {"id":"trial-corners","title":"Twos in the corners","difficulty":2,"techniques":["number","numedge","square","exit"]},
+ {"id":"trial-ten-guests","title":"Ten guests","difficulty":3,"techniques":["partner","number","numedge","square","exit"]},
+ {"id":"trial-threes","title":"Four threes","difficulty":3,"techniques":["number","numedge","square","exit"]},
+ {"id":"trial-one-three","title":"Six twos and a three","difficulty":3,"techniques":["number","numedge","exit"]},
+ {"id":"trial-winding","title":"The winding path","difficulty":5,"techniques":["number","numedge","exit"]},
+ {"id":"trial-turned","title":"The other way up","difficulty":6,"techniques":["partner","number","numedge","exit"]},
+ {"id":"trial-hall","title":"The hall","difficulty":7,"techniques":["partner","number","numedge","square","exit"]},
+ {"id":"trial-side-rooms","title":"Side rooms","difficulty":7,"techniques":["number","numedge","square","exit"]}
+]

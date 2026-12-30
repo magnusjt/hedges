@@ -37,19 +37,21 @@ const get = async p => { const r = await fetch(new URL('../' + p, import.meta.ur
 let levels, leave = () => {};
 const boards = new Map();
 const board = async id => boards.get(id) ?? boards.set(id, readBoard(await (await get(`levels/${id}.txt`)).text())).get(id);
+// ?trial shows the puzzles that are being tried out, in a list of their own.
+const TRIAL = new URLSearchParams(location.search).has('trial');
 const isDone = id => (store.get('done', [])).includes(id);
 // How far the player has come. `all` opens every garden; nothing in the game sets it.
-const way = () => { const done = new Set(store.get('done', [])), ids = levels.map(l => l.id), begun = id => !!store.get('board:' + id)?.steps?.length, is = id => done.has(id); return { ids, is, open: store.get('all') ? new Set(ids) : openOnes(ids, is, begun), on: goOn(ids, is, begun, store.get('last')) }; };
+const way = () => { const done = new Set(store.get('done', [])), ids = levels.map(l => l.id), begun = id => !!store.get('board:' + id)?.steps?.length, is = id => done.has(id); return { ids, is, open: TRIAL || store.get('all') ? new Set(ids) : openOnes(ids, is, begun), on: goOn(ids, is, begun, store.get('last')) }; };
 // Begun: some mark stands. Told from the save alone, so that the overview fetches no board.
 const standing = s => { const m = new Map(); for (const p of s?.steps?.slice(0, s.at) ?? []) for (let i = 0; i < p.length; i += 4) m.set(p[i] + ' ' + p[i + 1], p[i + 3]); return [...m.values()].some(v => v); };
 
 // Everything the game says about a broken rule must hold in every case in which it says it.
 const BREACH = {
   'post-crowded': () => 'The hedge branches at this post.', 'post-missed': () => 'The loop misses this post.', 'ring-short': () => 'The loop misses a post.', 'rings': (_, b) => `The hedge forms ${b.count > 2 ? 'more than one loop' : 'two loops'}.`,
-  'sees-two': n => `This guest sees ${['two', 'three', 'four'][n - 2]} people.`, 'sees-nobody': () => 'This guest sees no one.', 'loner-seen': () => 'This loner sees someone.',
+  'sees-two': n => `This guest sees ${['two', 'three', 'four'][n - 2]} people.`, 'sees-nobody': (n, b, p) => p?.need > 1 ? `There are not ${['two', 'three'][p.need - 2]} people left for this guest to see.` : 'This guest sees no one.', 'loner-seen': () => 'This loner sees someone.',
   'couple-parted': () => 'These two do not see each other.', 'rose-dark': () => 'No guests see each other here.',
 };
-const fault = (B, f, b) => BREACH[b.kind]('person' in b ? B.people[b.person].lines.filter(l => f.view[l] === 1).length : 0, b);
+const fault = (B, f, b) => BREACH[b.kind]('person' in b ? B.people[b.person].lines.filter(l => f.view[l] === 1).length : 0, b, B.people[b.person]);
 
 // A gesture is shown once, in the first garden where it helps, one in each garden, and goes when it has been used. index.json may name another garden for one: "show": "couple".
 const KEYHINT = 'Arrows: move. W A S D: hedge. The rest is under Controls.';
@@ -69,7 +71,7 @@ let from = null, blooms = [];                                      // the garden
 async function list() {
   leave(); leave = () => {}; document.title = TITLE; document.body.className = 'at-list';
   const { is, open, on } = way(), all = levels.map(l => ({ ...l, state: is(l.id) ? 'solved' : !open.has(l.id) ? 'locked' : standing(store.get('board:' + l.id)) ? 'begun' : 'open', next: l.id === on }));
-  const { page, lay, step, arrive, skip } = overview(TITLE, all), $ = s => page.querySelector(s), link = id => id ? $(`.plans a[href="#/${id}"]`) : null, sheet = settingsBox(() => {}); sheet.querySelector('.credits').before(progress()); page.append(sheet);
+  const { page, lay, step, arrive, skip } = overview(TRIAL ? 'Trial puzzles' : TITLE, all), $ = s => page.querySelector(s), link = id => id ? $(`.plans a[href="#/${id}"]`) : null, sheet = settingsBox(() => {}); if (!TRIAL) sheet.querySelector('.credits').before(progress()); page.append(sheet);
   app.replaceChildren(page); lay(); scrollTo(0, 0);
   const keys = ev => {
     skip(); if (sheet.open) { if (ev.key === 'Escape') shut(sheet); return; } if (ev.ctrlKey || ev.metaKey || ev.altKey || !/^(Arrow|Home$|End$)/.test(ev.key)) return; ev.preventDefault();
@@ -141,12 +143,12 @@ async function garden(id) {
     <aside aria-label="Rules, controls and hints"></aside><dialog class="guide"></dialog></div>`);
   const $ = s => page.querySelector(s), el = $('.board'), say = $('.say'), aside = $('aside');
   $('.name').textContent = level.title;
-  const count = k => B.people.filter(p => p.kind === k).length;
-  el.setAttribute('aria-label', `${level.title}. ${B.C} columns, ${B.R} rows. ${count('o')} guests${count('x') ? `, ${count('x')} loners` : ''}${B.roses.length ? `, ${B.roses.length} roses` : ''}.`);
+  const count = k => B.people.filter(p => p.kind === k).length, numbers = B.people.filter(p => p.need > 1).length;
+  el.setAttribute('aria-label', `${level.title}. ${B.C} columns, ${B.R} rows. ${count('o')} guests${numbers ? `, ${numbers} of them with a number` : ''}${count('x') ? `, ${count('x')} loners` : ''}${B.roses.length ? `, ${B.roses.length} roses` : ''}.`);
 
   // Beside the garden: a row of three names, and the text of one of them below. The rules stand open at first; what is opened or shut by hand stays so while one is here.
   // Where there is no such column (`--column`), Help opens the same three in a sheet over the garden. A rule that is new is shown in a sheet before the garden is played, on every screen.
-  const kinds = ['base', ...(count('x') ? ['loner'] : []), ...(B.roses.length ? ['rose'] : [])], met = store.get('met', []), fresh = kinds.filter(k => !met.includes(k));
+  const kinds = ['base', ...(numbers ? ['number'] : []), ...(count('x') ? ['loner'] : []), ...(B.roses.length ? ['rose'] : [])], met = store.get('met', []), fresh = kinds.filter(k => !met.includes(k));
   const column = () => getComputedStyle(page).getPropertyValue('--column').trim() === '1', known = () => store.set('met', [...new Set([...store.get('met', []), ...kinds])]);
   const TOPICS = [['ruled', 'Rules', () => [rules(B)]], ['how', 'Controls', () => { const [m, t] = ['mouse', 'touch'].map(k => html(`<div class="for-${k}"></div>`)); m.append(controls('mouse'), html('<h3>Keyboard</h3>'), keyboard()); t.append(controls('touch')); return [m, t]; }],
     ...hintsFor(level).length ? [['hints', 'Hints', () => [html('<p>Techniques for this garden, the easiest first.</p>'), hints(level)]]] : []];
@@ -200,8 +202,9 @@ async function garden(id) {
     const last = c.grown.size > 0 && judge(B, hedgeOf(st.marks));      // the last hedge, also while the button is still held
     if (!play.done || st !== play) for (const { person, mood, was, lines, had } of c.people) {
       const first = l => B.lines[l].a === person;
-      if (was === 'found' && first(had[0]) && !(mood === 'found' && lines[0] === had[0])) emit('parted', line(had[0]));
-      if (mood === 'found' && first(lines[0])) emit('couple', { ...line(lines[0]), last });
+      const pairs = (m, ls) => m === 'found' || m === 'met' ? ls.filter(first) : [], before = pairs(was, had), after = pairs(mood, lines);
+      for (const l of before) if (!after.includes(l)) emit('parted', line(l));
+      for (const l of after) if (!before.includes(l)) emit('couple', { ...line(l), last });
       if (B.people[person].kind === 'x' && (mood !== 'waits' || was === 'hides')) emit('loner', { person, seen: mood === 'hides', peace: mood === 'peace' });
       if (mood === 'two' || mood === 'nobody') emit('lost', { person, sees: lines.length });
     }
@@ -300,10 +303,10 @@ async function garden(id) {
   leave = () => { cease(); for (const t of ['pointerup', 'pointercancel', 'keyup', 'blur']) removeEventListener(t, cease); clearTimeout(idle); clearTimeout(ending); ending = 0; emit('leave'); document.removeEventListener('keydown', keys); input.stop(); };
   app.replaceChildren(page); scrollTo(0, 0);
   if (fresh.length) introduce();
-  draw(); emit('open', { garden: id, place: n, board: B, ids: B.lines.length, couples: count('o') / 2 });
+  draw(); emit('open', { garden: id, place: n, board: B, ids: B.lines.length, couples: B.people.reduce((n, p) => n + p.need, 0) / 2 });
   if (!guide.open) toBoard();
 }
 
 const go = () => { const id = decodeURIComponent(location.hash.replace(/^#\/?/, '')); return (id ? garden(id) : list()).catch(fail); };
 const fail = e => { console.error(e); app.replaceChildren(html('<p class="fail">The gardens could not be fetched. <a href="">Try again</a></p>')); };
-try { levels = await (await get('levels/index.json')).json(); addEventListener('hashchange', go); await go(); } catch (e) { fail(e); }
+try { levels = await (await get(TRIAL ? 'levels/trial.json' : 'levels/index.json')).json(); addEventListener('hashchange', go); await go(); } catch (e) { fail(e); }

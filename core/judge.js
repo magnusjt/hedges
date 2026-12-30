@@ -35,7 +35,7 @@ export function judge(B, hedge) {
     if (sign === '.' || sign === 'r') continue;
     const seen = [[0, 1], [0, -1], [1, 0], [-1, 0]].map(([dr, dc]) => look(r, c, dr, dc)).filter(Boolean);
     seen.forEach(s => s.roses.forEach(f => crossed.add(f)));
-    if (sign === 'x' ? seen.length !== 0 : seen.length !== 1 || seen[0].sign === 'x') return false;
+    if (sign === 'x' ? seen.length !== 0 : seen.length !== (sign === 'o' ? 1 : +sign) || seen.some(s => s.sign === 'x')) return false;
   }
   return B.roses.every(f => crossed.has(f.r + ',' + f.c));
 }

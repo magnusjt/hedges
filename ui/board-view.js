@@ -2,7 +2,7 @@
 import { HEDGE, OPEN, INSIDE, OUTSIDE, COLOURS } from '../core/board.js';
 import { moods, looks } from '../core/people.js';
 import { go, still } from './motion.js';
-import { CELL, BAND, hedgeLayers, blossom, dice, PERSON, rose, patterns } from './art.js';
+import { CELL, BAND, hedgeLayers, blossom, dice, PERSON, numbered, rose, patterns } from './art.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 let count = 0;
@@ -18,7 +18,7 @@ export class BoardView {
     const svg = this.svg = document.createElementNS(NS, 'svg');
     this.#frame(opts.band ?? BAND);
     svg.setAttribute('class', 'garden'); svg.setAttribute('aria-hidden', 'true');
-    const people = B.people.map(p => `<g class="person ${p.kind}" transform="translate(${X(p.c + .5)} ${X(p.r + .5)})"><circle class="fuss" r="43"/>${PERSON[p.kind]}</g>`).join('');
+    const people = B.people.map(p => `<g class="person ${p.kind}${p.need > 1 ? ' numbered' : ''}" transform="translate(${X(p.c + .5)} ${X(p.r + .5)})"><circle class="fuss" r="43"/>${p.need > 1 ? numbered(p.need) : PERSON[p.kind]}</g>`).join('');
     const roses = B.roses.map(p => `<g class="rose" transform="translate(${X(p.c + .5)} ${X(p.r + .5)})"><circle class="fuss" r="37"/>${rose}</g>`).join('');
     const squares = B.rows.flatMap((l, r) => [...l].map((_, c) => `<rect x="${X(c)}" y="${X(r)}" width="${CELL}" height="${CELL}" fill="url(#${this.id}-bare)"/>`)).join('');
     const line = ({ flat, r, c }) => flat ? `M${X(c) + 9} ${X(r)}h82` : `M${X(c)} ${X(r) + 9}v82`;
@@ -150,8 +150,8 @@ export class BoardView {
     const { B } = this, all = moods(B, f, { broken: state.people !== false });
     all.forEach(({ mood, to }, i) => {
       const key = mood + to.join(); if (this.mood[i] === key) return; const was = this.mood[i]; this.mood[i] = key;
-      const el = this.personEls[i], pose = this.stand[i] = { mood, a: to.length ? this.#to(i, to[0]) : 0 };
-      if (mood === 'two') {                                // stands between them and points at both
+      const el = this.personEls[i], still = B.people[i].need > 1, pose = this.stand[i] = { mood, a: to.length && !still ? this.#to(i, to[0]) : 0 };      // a guest with a number does not turn: the number stays upright
+      if (mood === 'two' && !still) {                                // stands between them and points at both
         const [p, q] = to.slice(0, 2).map(l => this.#to(i, l)), d = ((q - p) % 360 + 540) % 360 - 180; pose.a = p + d / 2; pose.l = Math.abs(d / 2); pose.r = -Math.abs(d / 2);
       }
       this.#pose(i, pose);
@@ -171,7 +171,7 @@ export class BoardView {
     let rein = '', pull = '';
     if (h) {
       const pulls = h.dx !== undefined, caught = h.line >= 0, a = caught ? this.#to(h.person, h.line) : pulls ? Math.atan2(-h.dx, h.dy) * 180 / Math.PI : this.angle[h.person];
-      now.forEach((i, k) => { this.personEls[i].classList.add('held'); this.#pose(i, { mood: pulls ? 'found' : 'waits', a: a + k * 180 }, !k); });
+      now.forEach((i, k) => { this.personEls[i].classList.add('held'); this.#pose(i, this.B.people[i].need > 1 ? { mood: 'waits', a: 0 } : { mood: pulls ? 'found' : 'waits', a: a + k * 180 }, !k); });
       const [x, y] = this.person(h.person), d = pulls ? Math.hypot(h.dx, h.dy) : 0;
       if (caught && h.loose) pull = this.#pair(h.line); else if (!caught && d > .56) { const t = this.#reach(h) * CELL; if (t > 53) rein = `<path d="M${x + h.dx / d * 53} ${y + h.dy / d * 53}L${x + h.dx / d * t} ${y + h.dy / d * t}"/>`; }
     }

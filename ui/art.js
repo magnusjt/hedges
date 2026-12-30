@@ -86,6 +86,8 @@ export const rose = (() => {
   return `<ellipse class="shadow" cx="4" cy="6" rx="25" ry="23"/><path class="roseleaf" d="${leaves}"/>${petals}<path class="petal" d="M-5 1Q-5-6 1-6Q7-5 5 1Q3 6-1 5"/>`;
 })();
 
+// The number stands on the hat, so that it goes along when the hat is lifted.
+export const numbered = n => guest.replace(/<path class="sprig"[^>]*>/, `<circle class="disc" cy="-4" r="18.500"/><text class="number" y="7">${n}</text>`);
 export const PERSON = { o: guest, x: loner };
 
 // The player's colours, each with a faint texture of its own for those who do not tell them apart by hue.
