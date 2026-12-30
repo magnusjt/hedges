@@ -5,7 +5,7 @@ import { Play } from '../core/play.js';
 import { read } from '../core/marks.js';
 import { openOnes, goOn } from '../core/way.js';
 import { BoardView } from './board-view.js';
-import { overview } from './list.js';
+import { leaves, overview } from './list.js';
 import { listen, NAMES } from './input.js';
 import { rules, rulesText, controls, keyboard, CONTROLS, TOUCH, SOURCES } from './rules.js';
 import { hints, hintsFor } from './hints.js';
@@ -132,7 +132,7 @@ async function garden(id) {
   document.title = `${level.title} – ${TITLE}`; document.body.className = 'at-garden';
   let shown = null, now = 0;                                       // now: which of several faults the line speaks of
   const page = html(`<div class="play">
-    <header><a class="back" href="#/">${icon('back')}<span>All gardens</span>${cap('Esc')}</a><div class="what"><h1><span class="no">${n + 1}</span> <span class="name"></span></h1><p class="hard">Difficulty ${level.difficulty} of 10</p><p class="before" hidden><svg viewBox="-9 -9 18 18" aria-hidden="true"><g class="blossom">${blossom(0, 0, 6)}</g></svg><span>Solved</span></p></div></header>
+    <header><a class="back" href="#/">${icon('back')}<span>All gardens</span>${cap('Esc')}</a><div class="what"><h1><span class="no">${n + 1}</span> <span class="name"></span></h1><p class="hard" role="img" aria-label="Difficulty ${level.difficulty} of 10" title="Difficulty ${level.difficulty} of 10">${leaves(level.difficulty)}</p><p class="before" hidden><svg viewBox="-9 -9 18 18" aria-hidden="true"><g class="blossom">${blossom(0, 0, 6)}</g></svg><span>Solved</span></p></div></header>
     <div class="stage"><div class="board" tabindex="0" role="application" aria-roledescription="garden" aria-describedby="say read"></div></div>
     <div class="below"><div class="won"><p class="bloom" aria-hidden="true">Solved</p><p class="tally"></p><button type="button" class="replay">Play again</button>${garland()}</div><p class="say" id="say" role="status"></p><p class="read" id="read" role="status"></p><button type="button" class="text one" hidden><span></span>${cap('M')}</button><a class="on" hidden><span></span>${cap('Enter')}</a></div>
     <div class="pens" role="group" aria-label="Draw with"><div>${[0, 1, 2].map(swatch).join('')}</div><div>${[3, 4, 5, 6].map(swatch).join('')}</div></div>

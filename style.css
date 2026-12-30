@@ -116,7 +116,7 @@ input { accent-color: var(--pair); width: 18px; height: 18px; }
 /* ---- one garden ---- */
 /* On an upright screen all stands in one row downwards, and the page scrolls when there is more to read than fits. */
 .play { --stacked: 1; min-height: 100dvh; display: grid; grid-template: auto var(--stage, 60vh) auto 52px minmax(48px, auto) auto / minmax(0, 1fr); align-content: start; grid-template-areas: "head" "stage" "pens" "bar" "below" "rules"; position: relative; padding-bottom: env(safe-area-inset-bottom); }
-.play header { grid-area: head; display: flex; align-items: center; gap: 0 1.4rem; padding: 6px calc(var(--right) + 4.6rem) 6px 8px; }
+.play header { grid-area: head; display: flex; align-items: flex-start; gap: 0 1.4rem; padding: 6px calc(var(--right) + 4.6rem) 6px 8px; }
 .play h1 { font-size: 1.2rem; line-height: 1.4; }
 .back { display: flex; align-items: center; min-height: 44px; text-decoration: none; } .back span { text-decoration: underline; text-decoration-color: var(--hair); text-underline-offset: 5px; } .back:hover span { text-decoration-color: currentColor; } .back .icon { margin-right: -1px; } .icon { width: 28px; height: 28px; display: block; }
 /* The key stands on its button at all times, quietly, as part of it; on a touch screen there is none. */
@@ -154,7 +154,7 @@ kbd { flex: none; font: 600 11px/1 ui-monospace, Consolas, Menlo, monospace; col
 .pens [data-pen="1"] i { background: repeating-linear-gradient(135deg, var(--lawn1) 0 7px, var(--lawn2) 7px 14px); } .pens [data-pen="-1"] i { background: radial-gradient(circle at 30% 35%, var(--peb1) 0 2.5px, #0000 3px), radial-gradient(circle at 70% 65%, var(--peb1) 0 2.5px, #0000 3px), var(--gravel); }
 .pens [data-pen="2"] i { background: var(--tint0); } .pens [data-pen="-2"] i { background: var(--tint1); } .pens [data-pen="3"] i { background: var(--tint2); } .pens [data-pen="-3"] i { background: var(--tint3); }
 .hard { color: var(--soft); font-size: .95rem; } .label .hard { display: block; color: inherit; font-size: .88em; }
-.what { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 1rem; } .finished .bar, .finished .pens { visibility: hidden; } .finished .below { grid-area: pens-start / pens-start / below-end / pens-end; }
+.what { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 1rem; } .what .hard { order: 1; flex: 1 0 100%; } .what .leaves { margin: .1rem 0 0; } .finished .bar, .finished .pens { visibility: hidden; } .finished .below { grid-area: pens-start / pens-start / below-end / pens-end; }
 
 aside { container-type: inline-size; grid-area: rules; width: 100%; max-width: 640px; margin: 0 auto; padding: 0 16px 12px; }
 .fold { border-top: 1px solid var(--hair); } .fold summary { cursor: pointer; padding: .5rem 0; } .fold summary::marker { color: var(--soft); } .fold kbd { margin-left: .6em; }
@@ -164,12 +164,13 @@ aside { container-type: inline-size; grid-area: rules; width: 100%; max-width: 6
 .how h3 { font-size: 1.06rem; margin: 0 0 .6rem; } .keys { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .55rem 16px; margin: 0 0 1.2rem; font-size: .94rem; line-height: 1.36; } .keys dt { display: flex; gap: 4px; align-items: flex-start; } .keys dd { margin: 0; color: var(--soft); } .keys kbd { margin: 0; padding: 4px 6px; border: 1px solid var(--hair); border-radius: 3px; color: var(--ink); }
 
 @media (min-width: 720px) { :root { --top: 10px; --right: 24px; } .play header { padding: 10px calc(var(--right) + 4.8rem) 6px 14px; } .play h1 { font-size: 1.35rem; } }
+@media (min-width: 560px) and (min-height: 521px) { .what { padding-top: 7px; } }
 @media (min-width: 1080px), (min-width: 800px) and (min-height: 521px) and (orientation: landscape) {
   /* The column takes the width the garden can not use, up to 440px. */
   /* One column beside the garden holds all there is to read and to press, and the folds open in it. So the garden has the whole height and never moves. */
   :root { --side: clamp(324px, 100vw - 100dvh - 32px, 440px); --room: min(100vw - var(--side) - 44px, 100dvh - 12px); --top: 16px; --right: calc((100vw - var(--room) - var(--side) - 20px) / 2); }
   .play { --stacked: 0; height: 100dvh; overflow: hidden; align-content: stretch; grid-template: auto auto 52px minmax(62px, auto) minmax(0, 1fr) / var(--room) var(--side); grid-template-areas: "stage head" "stage pens" "stage bar" "stage below" "stage rules"; justify-content: center; column-gap: 20px; }
-  .play header { flex-wrap: wrap; padding: 16px 0 26px; gap: 0; } .what { order: 5; flex: 1 0 100%; display: block; } .play .hard { display: inline-block; margin-right: .7rem; } .play h1 { font-size: 1.7rem; line-height: 1.2; } .play .back { margin-left: -8px; }
+  .play header { flex-wrap: wrap; padding: 16px 0 26px; gap: 0; } .what { order: 5; flex: 1 0 100%; display: block; padding-top: 0; } .play .hard { display: inline-block; margin-right: .9rem; vertical-align: middle; } .what .leaves { margin: .35rem 0 .15rem; } .what .before { vertical-align: middle; line-height: 1.2; } .play h1 { font-size: 1.7rem; line-height: 1.2; } .play .back { margin-left: -8px; }
   .pens, .bar { max-width: none; padding: 0; } .pens { padding-bottom: 14px; }
   .play .below { position: relative; justify-content: flex-start; text-align: left; padding: 4px 0; height: 62px; } .play .one { margin-left: auto; }
   .play.finished .below { width: 100%; max-width: none; margin: 0 0 20px; }
@@ -178,16 +179,16 @@ aside { container-type: inline-size; grid-area: rules; width: 100%; max-width: 6
 @media (max-width: 719px) { .items { margin-top: .4rem; gap: 1rem; } .below:has(.one:not([hidden])) { gap: .6rem; } .say { font-size: .88rem; line-height: 1.2; } }
 @media (max-width: 359px) { .pens button { font-size: .88rem; gap: 4px; } .pens div:first-child i { width: 18px; height: 18px; } .say { font-size: .8rem; line-height: 1.15; } }
 /* no room for the title between the two links: it has its own line, the same for every garden */
-@media (max-width: 559px) { .what .hard { margin-left: auto; } .play header { flex-wrap: wrap; } .what { order: 5; flex: 1 0 100%; justify-content: space-between; padding: 0 8px; margin-right: calc(-4.6rem - var(--right) + 8px); } .hard { font-size: .85rem; } }
+@media (max-width: 559px) { .play header { flex-wrap: wrap; } .what { order: 5; flex: 1 0 100%; padding: 0 8px; margin-right: calc(-4.6rem - var(--right) + 8px); } }
 /* a phone on its side */
 @media (max-height: 520px) and (min-width: 560px) {
   .play { --stacked: 0; height: 100dvh; overflow: hidden; align-content: stretch; grid-template: auto auto 46px minmax(64px, auto) minmax(0, 1fr) / minmax(0, 1fr) 224px; grid-template-areas: "stage head" "stage pens" "stage bar" "stage below" "stage rules"; } .play aside { overflow-y: auto; overscroll-behavior: contain; padding: 0 8px 8px; }
   :root { --top: 2px; --right: 8px; } .settings > summary { font-size: .9rem; } .back .icon { width: 22px; }
-  .play header { padding: 2px 8px 10px 0; gap: 0; font-size: .9rem; flex-wrap: wrap; } .what { order: 5; flex: 1 0 100%; padding-left: 10px; gap: 0 .6rem; } .play h1 { font-size: 1rem; } .hard { font-size: .8rem; } .pens, .bar { padding: 0 8px; } .pens { padding-bottom: 6px; } .pens > div, .pens > div + div, .bar { gap: 4px; } .pens > div + div { margin-top: 4px; } .pens button, .bar button { height: 40px; padding: 0 2px; gap: 3px; font-size: .78rem; } .pens div + div button { height: 32px; } .pens i { width: 15px; height: 15px; } .bar .icon { width: 17px; } .below { flex-flow: row wrap; gap: 0 .6rem; padding: 0 8px; height: 64px; align-content: start; } .say { font-size: .85rem; line-height: 1.2; } .say.quiet { flex: 1 0 100%; }
+  .play header { padding: 2px 8px 10px 0; gap: 0; font-size: .9rem; flex-wrap: wrap; } .what { order: 5; flex: 1 0 100%; padding-left: 10px; gap: 0 .6rem; } .play h1 { font-size: 1rem; } .what .leaves { width: calc(var(--n) * 8px + 1px); margin-top: 0; } .pens, .bar { padding: 0 8px; } .pens { padding-bottom: 6px; } .pens > div, .pens > div + div, .bar { gap: 4px; } .pens > div + div { margin-top: 4px; } .pens button, .bar button { height: 40px; padding: 0 2px; gap: 3px; font-size: .78rem; } .pens div + div button { height: 32px; } .pens i { width: 15px; height: 15px; } .bar .icon { width: 17px; } .below { flex-flow: row wrap; gap: 0 .6rem; padding: 0 8px; height: 64px; align-content: start; } .say { font-size: .85rem; line-height: 1.2; } .say.quiet { flex: 1 0 100%; }
 }
 
 /* a narrow header: the flower alone, in the gap behind the title, where it takes no room */
-@media (max-width: 559px), (max-height: 520px) and (min-width: 560px) { .play .what { column-gap: 1rem; } .before { display: block; position: relative; left: 3px; align-self: center; height: 13px; width: 13px; margin: 0 -13px 0 -1rem; } .before svg { display: block; width: 13px; height: 13px; margin: 0; } .before span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .what .hard { order: 1; } }
+@media (max-width: 559px), (max-height: 520px) and (min-width: 560px) { .play .what { column-gap: 1rem; } .before { display: block; position: relative; left: 3px; align-self: center; height: 13px; width: 13px; margin: 0 -13px 0 -1rem; } .before svg { display: block; width: 13px; height: 13px; margin: 0; } .before span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
 @media (max-width: 359px), (max-height: 520px) and (min-width: 560px) { .bloom { font-size: 1.5rem; } .tally { font-size: .85rem; } .play.finished .below { gap: .6rem; padding: 8px 12px 12px; } .finished .on { padding: 0 .7rem; font-size: .92rem; } }
 @media (max-height: 520px) and (min-width: 560px) { .play.finished .below { width: calc(100% - 16px); margin: 0 8px 8px; } .replay { padding: 0 .55rem; font-size: .85rem; } .finished .tally { display: none; } .finished .won { column-gap: .3rem; } .garland { margin-top: .5rem; } }
 @media (prefers-reduced-motion: no-preference) {

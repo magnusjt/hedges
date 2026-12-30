@@ -19,7 +19,7 @@ const plot = state => { const n = { solved: 8, begun: 4 }[state] ?? 0, full = st
 // Difficulty as leaves, one for every point, from green to red. Only those it is worth: an empty place would look like something still to be done.
 // A leaf is folded along the middle: one half in the light, one in the shade, pointed at both ends.
 const tone = i => { const t = i * 4 / 9, a = Math.min(3, Math.floor(t)); return `color-mix(in oklab, var(--leaf${a + 1}) ${Math.round(100 * (1 - t + a))}%, var(--leaf${a + 2}))`; };
-const leaves = n => `<svg class="leaves" viewBox="0 0 ${n * 17.5 + 3} 24" style="--n:${n}">${Array.from({ length: n }, (_, i) => `<g style="--tone:${tone(i)}" transform="translate(${i * 17.5 + 10} 12) rotate(${34 + (i * 5 % 3 - 1) * 7})"><path class="stem" d="M0 6Q0 10-2.500 12.500"/><path class="lit" d="M0 8.500C-7.500 5-7.500-4 1.500-12.500C.5-6 .3 1 0 8.500Z"/><path class="shade" d="M0 8.500C7 5.500 8.500-4 1.500-12.500C.5-6 .3 1 0 8.500Z"/></g>`).join('')}</svg>`;
+export const leaves = n => `<svg class="leaves" viewBox="0 0 ${n * 17.5 + 3} 24" style="--n:${n}">${Array.from({ length: n }, (_, i) => `<g style="--tone:${tone(i)}" transform="translate(${i * 17.5 + 10} 12) rotate(${34 + (i * 5 % 3 - 1) * 7})"><path class="stem" d="M0 6Q0 10-2.500 12.500"/><path class="lit" d="M0 8.500C-7.500 5-7.500-4 1.500-12.500C.5-6 .3 1 0 8.500Z"/><path class="shade" d="M0 8.500C7 5.500 8.500-4 1.500-12.500C.5-6 .3 1 0 8.500Z"/></g>`).join('')}</svg>`;
 
 // all: [{ id, title, state: 'solved' | 'begun' | 'open' | 'locked', next }]
 export function overview(title, all) {
