@@ -31,7 +31,7 @@
  {"id":"tea-for-twelve","title":"Pass the sugar","difficulty":5,"techniques":["partner","square","edge","exit","rim","opposite","ahead"]},
  {"id":"three-abreast","title":"Three abreast","difficulty":5,"techniques":["corner","partner","square","edge","exit","cut","ahead"]},
  {"id":"wedding-party","title":"The wedding party","difficulty":6,"techniques":["partner","square","exit","cut","opposite","ahead"]},
- {"id":"card-tables","title":"Card tables","difficulty":6,"techniques":["corner","partner","square","edge","exit","cross","rim","opposite","ahead"]},
+ {"id":"corner-card-tables","title":"Card tables","difficulty":5,"techniques":["partner","square","edge","four","exit","cross","rim"]},
  {"id":"the-maypole","title":"The maypole","difficulty":6,"techniques":["corner","partner","square","edge","exit","cross","rim","ahead"]},
  {"id":"five-to-a-table","title":"Five to a table","difficulty":7,"techniques":["partner","square","four","exit","cross","rim","opposite","ahead"]},
  {"id":"one-after-another","title":"Round dance","difficulty":7,"techniques":["corner","partner","square","edge","exit","rim","ahead"]},
