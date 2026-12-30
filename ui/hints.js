@@ -1,6 +1,4 @@
-import { readBoard, INSIDE, OUTSIDE, COLOURS } from '../core/board.js';
-import { noMarks, read } from '../core/marks.js';
-import { BoardView } from './board-view.js';
+import { items } from './pictures.js';
 
 // Techniques, by name. Each garden lists those its solve needs ("techniques" in levels/index.json).
 // The easiest first; every garden lists them in this order. Each one must hold on every garden: they follow from the rules.
@@ -35,18 +33,4 @@ export const PICTURES = {
   rim: { people: ['....', '....', '....'], ground: ['.--.', '....', '....'], see: [.7, -.3, 3.3, 1.4], wrong: [2, 0] },
   opposite: { people: ['.....', '.oox.', '.....'], ground: ['.....', '.aab.', '.....'], see: [.9, .88, 4.1, 2.12], pairs: [[1, 1, 2, 1]] },
 };
-const GROUND = { '#': INSIDE, '-': OUTSIDE, a: COLOURS[2], b: COLOURS[3] };
-export function picture({ people, ground, see: [l, t, r, b], pairs = [], wrong }) {
-  const B = readBoard(people.join('\n')), marks = noMarks(B), at = q => q === B.world ? ' ' : ground.join('')[q], person = (c, r) => B.personAt[B.square(r, c)];
-  for (let q = 0; q < B.squares; q++) marks.squares[q] = GROUND[at(q)] ?? 0;
-  B.sides.forEach(({ squares: [p, q] }, e) => { const x = at(p), y = at(q); marks.sides[e] = x !== y && x !== '.' && y !== '.' && (x === '#' || y === '#' || x !== ' ' && y !== ' ') ? 1 : 0; });
-  for (const [a, b, c, d] of pairs) marks.lines[B.lines.findIndex(l => l.a === person(a, b) && l.b === person(c, d))] = 1;
-  const v = new BoardView(B, { still: true }); v.draw({ marks, view: read(B, marks, true), breaches: wrong ? [{ kind: 'post-missed', post: wrong[1] * (B.C + 1) + wrong[0] }] : [], done: false, people: false });
-  v.svg.setAttribute('viewBox', [l, t, r - l, b - t].map(n => Math.round(n * 100)).join(' ')); v.svg.style.aspectRatio = `${r - l} / ${b - t}`; return v.svg;
-}
-// The fold's inside: name, words and picture of each.
-export function hints(level) {
-  const list = document.createElement('dl');
-  for (const [k, name, text] of hintsFor(level)) { const box = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = name; dd.textContent = text; box.append(dt, dd); if (PICTURES[k]) { const f = document.createElement('figure'); f.append(picture(PICTURES[k])); box.append(f); } list.append(box); }
-  return list;
-}
+export const hints = level => items(hintsFor(level).map(([k, name, text]) => [name, text, PICTURES[k]]));

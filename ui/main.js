@@ -7,7 +7,7 @@ import { openOnes, goOn } from '../core/way.js';
 import { BoardView } from './board-view.js';
 import { overview } from './list.js';
 import { listen, NAMES } from './input.js';
-import { rules, rulesText, CONTROLS, TOUCH, KEYS, SOURCES } from './rules.js';
+import { rules, rulesText, controls, keyboard, CONTROLS, TOUCH, SOURCES } from './rules.js';
 import { hints, hintsFor } from './hints.js';
 import { emit } from './events.js';
 import { hear, heard } from './hear.js';
@@ -122,8 +122,9 @@ async function garden(id) {
 
   // Folds of one make. The rules stand open until a garden with the same rules has been solved; what is opened or shut by hand stays so while one is here.
   const kinds = ['base', ...(count('x') ? ['loner'] : []), ...(B.roses.length ? ['rose'] : [])], met = store.get('met', []), fresh = kinds.filter(k => !met.includes(k)), learning = kinds.some(k => !store.get('known', []).includes(k));
-  const lines = t => t.map(s => `<p>${s}</p>`).join(''), fold = (c, name, text = '') => html(`<details class="fold ${c}"><summary>${name}</summary>${text}</details>`);
-  const ruled = fold('ruled', `Rules${cap('H')}`), how = fold('how', 'Controls', `<div class="for-mouse">${lines(CONTROLS)}<h3>Keyboard</h3>${lines(KEYS)}</div><div class="for-touch">${lines(TOUCH)}</div>`);
+  const fold = (c, name, text = '') => html(`<details class="fold ${c}"><summary>${name}</summary>${text}</details>`);
+  const ruled = fold('ruled', `Rules${cap('H')}`), how = fold('how', 'Controls', '<div class="for-mouse"></div><div class="for-touch"></div>');
+  how.addEventListener('toggle', () => { const [m, t] = how.querySelectorAll('div'); if (how.open && !m.firstChild) { m.append(controls('mouse'), html('<h3>Keyboard</h3>'), keyboard()); t.append(controls('touch')); } });      // drawn when first asked for
   ruled.append(rules(B)); ruled.open = learning; aside.append(ruled, how);
   if (hintsFor(level).length) { const f = fold('hints', 'Hints', '<p>Techniques for this garden, the easiest first.</p>'); f.addEventListener('toggle', () => { if (f.open && !f.querySelector('dl')) f.append(hints(level)); }); aside.append(f); }      // drawn when first asked for
   const options = settingsBox(() => draw()); page.append(options);
@@ -173,7 +174,7 @@ async function garden(id) {
     tell(told || hint()); say.classList.toggle('quiet', !!faults.length);
     const one = $('.one'), label = faults.length > 1 ? `${now + 1} of ${faults.length}` : '';
     one.hidden = !label; one.firstElementChild.textContent = label; if (label) one.setAttribute('aria-label', `${label}, show the next`);
-    const go = $('.on'); go.hidden = !play.done;
+    const go = $('a.on'); go.hidden = !play.done;
     if (play.done) { const { ids, is, open } = way(), left = ids.filter(id => open.has(id) && !is(id)), to = levels.find(l => l.id === (left.find(id => ids.indexOf(id) > n) ?? left[0])) ?? (left.length ? null : levels[n + 1]); go.href = to ? '#/' + to.id : '#/'; go.firstElementChild.textContent = to ? `Next: ${to.title}` : 'All gardens'; }
   }
   const changed = () => {
@@ -219,13 +220,13 @@ async function garden(id) {
 
   // Beside the garden the folds have a column of their own, which scrolls. On an upright screen they stand below it, and the page scrolls. The garden gets its height once, when it is opened:
   // the whole width if there is any way, somewhat less while the rules are being learnt and can thereby be read without scrolling, as long as the squares stay large enough for a finger.
-  const stacked = () => getComputedStyle(page).getPropertyValue('--stacked').trim() === '1', text = ruled.querySelector('.rules div');
+  const stacked = () => getComputedStyle(page).getPropertyValue('--stacked').trim() === '1', text = ruled.querySelector('.rules dl');
   if (fresh.length) store.set('met', [...new Set([...met, ...kinds])]);
   let news = '';                                                   // a rule that is new here and is not in sight
   function layStage() {
     if (!stacked()) return page.style.removeProperty('--stage');
     const was = ruled.open, high = e => e.getBoundingClientRect().height, rows = B.R + view.band / 50, cols = B.C + view.band / 50, whole = Math.min(page.clientWidth, cols * 150) / cols * rows;
-    ruled.open = learning; const fixed = high($('header')) + high($('.pens')) + high($('.bar')) + high($('.below')), one = high(how.firstElementChild) + 2, room = innerHeight - fixed, open = room - one - (learning ? high(text) + 2 : one + 10); ruled.open = was;
+    ruled.open = learning; const fixed = high($('header')) + high($('.pens')) + high($('.bar')) + high($('.below')), one = high(how.firstElementChild) + 2, room = innerHeight - fixed, all = room - one - (learning ? high(text) + 12 : one + 10), first = learning ? room - one - high(text.firstElementChild) - 12 : all, open = all / rows < 40 && !store.get('known', []).length ? first : all; ruled.open = was;      // before anything is solved at least the first rule is in sight
     const full = Math.min(whole, room), h = full <= open || open / rows < 40 ? full : open; page.style.setProperty('--stage', Math.floor(h + Math.max(0, Math.min(28, (h <= open ? open : room) - h))) + 'px');
   }
   // Pressed with the mouse, a fold gives the keys back to the garden; in the column it is brought into sight whole.
@@ -237,7 +238,7 @@ async function garden(id) {
     if (options.open) { if (ev.key === 'Escape') shut(options); return; }
     if (ev.target.closest?.('input') || ev.target.closest?.('summary') && /^( |Enter)$/.test(ev.key)) return;
     const k = ev.key.toLowerCase(), mod = ev.ctrlKey || ev.metaKey;
-    if (k === 'enter' && play.done && !ev.repeat && !ev.defaultPrevented && !ev.target.closest('a, button')) return $('.on').click();
+    if (k === 'enter' && play.done && !ev.repeat && !ev.defaultPrevented && !ev.target.closest('a, button')) return $('a.on').click();
     if ((k === 'z' || k === 'y') && !ev.altKey) { ev.preventDefault(); if (ev.repeat) return; const f = k === 'y' || ev.shiftKey ? redo : undo; f(); hold(f); }
     else if (mod || ev.altKey) return;
     else if (/^[1-7]$/.test(k)) { if (!play.done) take([0, ...COLOURS][k - 1]); }

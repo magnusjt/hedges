@@ -2,6 +2,7 @@
 import { readBoard } from '../core/board.js';
 import { noMarks, read } from '../core/marks.js';
 import { BoardView } from './board-view.js';
+import { items } from './pictures.js';
 
 const has = (B, k) => k === 'r' ? B.roses.length > 0 : B.people.some(p => p.kind === k);
 export const rulesText = B => [
@@ -13,7 +14,7 @@ export const rulesText = B => [
 ];
 export const CONTROLS = ['Click between two posts to draw or remove hedge. Drag to draw more.', 'Right-click between two posts to mark that there is no hedge.', 'Drag from one guest to another to mark that they see each other.', 'Choose a colour, then click squares or drag over them. The same colour again removes it. The colours in the second row are for drafts and mean whatever you like.', 'Point at a person to see how far they see.'];
 export const TOUCH = ['Tap between two posts to draw or remove hedge. Drag to draw more.', 'Hold between two posts to mark that there is no hedge.', 'Drag from one guest to another to mark that they see each other.', 'Choose a colour, then tap squares or drag over them. The same colour again removes it. The colours in the second row are for drafts and mean whatever you like.', 'Hold a person to see how far they see.'];
-export const KEYS = ['Arrows: move.', 'W A S D: draw or remove hedge on that side of the square. With Shift: mark that there is no hedge.', 'C, then an arrow: mark that two guests see each other.', '1: hedge. 2 and 3: inside, outside. 4 to 7: other colours. Space: colour the square. With Shift: the other of the pair.', 'Z: undo. Y: redo. Hold for more.', 'M: next broken rule. H: rules. Esc: all gardens. Enter: next garden.'];
+export const KEYS = [['Arrows', 'Move.'], ['W A S D', 'Draw or remove hedge on that side of the square. With Shift: mark that there is no hedge.'], ['C', 'Then an arrow: mark that two guests see each other.'], ['1', 'Hedge.'], ['2 3', 'Inside, outside.'], ['4 5 6 7', 'Draft colours.'], ['Space', 'Colour the square. With Shift: the other of the pair.'], ['Z Y', 'Undo, redo. Hold for more.'], ['M', 'Next broken rule.'], ['H', 'Rules.'], ['Enter', 'Next garden.'], ['Esc', 'All gardens.']];
 export const SOURCES = 'Loops that pass every point, after Naoki Inaba; fences that block the view, as in Unsichtbare Zäune and Corral; pairing by sight, as in Toichika.';
 
 // The squares inside the loop; `#` or a capital. Each is a right finish by the judge (tested).
@@ -24,8 +25,21 @@ export function example(rows) {
   B.sides.forEach(({ squares: [a, b] }, e) => { marks.sides[e] = inside(a) !== inside(b) ? 1 : 0; });
   return { B, marks, view: read(B, marks, true) };
 }
+// What each rule and each control is about, and its picture (see pictures.js).
+const LOOP = { people: ['...', '...'], ground: ['###', '#-#'], see: [-.18, -.18, 3.18, 2.22] }, SIGHT = { people: ['.....', '.o.o.', '.....'], ground: ['.....', '-###.', '.....'], see: [.8, .6, 4.04, 2.4], look: [1, 1] };
+const PAIR = { people: ['.....', '.o.o.', '.....'], ground: ['.....', '.....', '.....'], see: [.88, .88, 4.12, 2.12], pairs: [[1, 1, 3, 1]] };
+const RULED = [['The hedge', LOOP], ['What people see', SIGHT], ['Guests', PAIR]], LONER = ['Loners', { people: ['.....', '.oxo.', '.....'], ground: ['.....', '.#-#.', '.....'], see: [.88, .88, 4.12, 2.12] }], ROSE = ['Roses', { ...PAIR, people: ['.....', '.oro.', '.....'] }];
+const HANDS = [['Draw hedge', { people: ['....', '....', '....'], ground: ['....', '....', '....'], see: [.6, .6, 3.4, 2.4], sides: [['h', 1, 1, 1], ['v', 2, 1, 1]] }], ['No hedge here', { people: ['....', '....', '....'], ground: ['....', '....', '....'], see: [.6, .6, 3.4, 2.4], sides: [['h', 1, 1, 1], ['v', 2, 1, -1]] }], ['Partners', PAIR],
+  ['Colours', { people: ['....', '....', '....', '....'], ground: ['....', '.#-.', '.ab.', '....'], bare: true, see: [.6, .8, 3.4, 3.2] }], ['How far someone sees', SIGHT]];
+const named = (heads, texts) => items(heads.map(([name, spec], i) => [name, texts[i], spec]));
+export const controls = by => named(HANDS, by === 'touch' ? TOUCH : CONTROLS);
+export function keyboard() {
+  const list = document.createElement('dl'); list.className = 'keys';
+  for (const [keys, text] of KEYS) { const dt = document.createElement('dt'), dd = document.createElement('dd'); dt.append(...keys.split(' ').map(k => Object.assign(document.createElement('kbd'), { textContent: k }))); dd.textContent = text; list.append(dt, dd); }
+  return list;
+}
 export function rules(B) {
-  const box = document.createElement('div'), text = document.createElement('div'), e = example(exampleFor(B)), v = new BoardView(e.B, { still: true, band: 18 });
-  box.className = 'rules'; for (const s of rulesText(B)) { const p = document.createElement('p'); p.textContent = s; text.append(p); }
-  v.draw({ ...e, breaches: [], done: false }); const f = document.createElement('figure'); f.setAttribute('role', 'img'); f.setAttribute('aria-label', 'A solved example'); f.append(v.svg); box.append(text, f); return box;
+  const box = document.createElement('div'), e = example(exampleFor(B)), v = new BoardView(e.B, { still: true, band: 18 }), f = document.createElement('figure'), p = document.createElement('figcaption');
+  v.draw({ ...e, breaches: [], done: false }); v.svg.setAttribute('role', 'img'); v.svg.removeAttribute('aria-hidden'); v.svg.setAttribute('aria-label', 'A solved example'); p.textContent = 'A solved example'; f.append(p, v.svg);
+  box.className = 'rules'; box.append(named([...RULED, ...has(B, 'x') ? [LONER] : [], ...has(B, 'r') ? [ROSE] : []], rulesText(B)), f); return box;
 }
