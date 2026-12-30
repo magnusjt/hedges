@@ -1,7 +1,7 @@
 o.......o
 oo.o.o...
-.x....ooo
-..ooxoo..
+......ooo
+x.ooxoo..
 o.......o
 ....o.oo.
 oo.......

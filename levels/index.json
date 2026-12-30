@@ -75,11 +75,6 @@
   "difficulty": 4
  },
  {
-  "id": "the-front-row",
-  "title": "The front row",
-  "difficulty": 4
- },
- {
   "id": "between-the-tables",
   "title": "Between the tables",
   "difficulty": 5
@@ -90,9 +85,9 @@
   "difficulty": 2
  },
  {
-  "id": "double-bend",
-  "title": "The double bend",
-  "difficulty": 3
+  "id": "parasol-in-the-way",
+  "title": "The parasol in the way",
+  "difficulty": 2
  },
  {
   "id": "rose-walk",
@@ -140,9 +135,9 @@
   "difficulty": 5
  },
  {
-  "id": "eight-and-a-chair",
-  "title": "The empty chair",
-  "difficulty": 4
+  "id": "passing-the-plate",
+  "title": "Passing the plate",
+  "difficulty": 5
  },
  {
   "id": "tea-for-twelve",
@@ -155,13 +150,13 @@
   "difficulty": 5
  },
  {
-  "id": "middle-couple",
-  "title": "The couple in the middle",
+  "id": "wedding-party",
+  "title": "The wedding party",
   "difficulty": 6
  },
  {
-  "id": "wedding-party",
-  "title": "The wedding party",
+  "id": "card-tables",
+  "title": "Card tables",
   "difficulty": 6
  },
  {
@@ -180,9 +175,9 @@
   "difficulty": 7
  },
  {
-  "id": "across-the-lawn",
-  "title": "Across the lawn",
-  "difficulty": 8
+  "id": "bench-by-the-roses",
+  "title": "The bench by the roses",
+  "difficulty": 5
  },
  {
   "id": "window-seats",
@@ -190,13 +185,18 @@
   "difficulty": 6
  },
  {
+  "id": "right-across-the-lawn",
+  "title": "Across the lawn",
+  "difficulty": 7
+ },
+ {
+  "id": "quadrille-in-sixes",
+  "title": "Quadrille",
+  "difficulty": 7
+ },
+ {
   "id": "two-long-tables",
   "title": "Longways",
   "difficulty": 8
- },
- {
-  "id": "quadrille",
-  "title": "Quadrille",
-  "difficulty": 9
  }
 ]
