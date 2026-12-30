@@ -86,7 +86,7 @@ async function list() {
 // The solved gardens as a code, to take to another browser. A code brought in only ever adds.
 function progress() {
   const code = toCode(store.get('done', [])), box = html(`<section class="progress"><h2>Progress</h2>
-    ${code ? `<p id="about-code">This code holds the puzzles you have solved, but not half-finished ones.</p><div><input class="code" readonly aria-label="Your code" aria-describedby="about-code" value="${code}"><button type="button">Copy</button></div>` : ''}
+    ${code ? `<p id="about-code">This code holds the puzzles you have solved. Paste it on another device to add them there.</p><div><input class="code" readonly aria-label="Your code" aria-describedby="about-code" value="${code}"><button type="button">Copy</button></div>` : ''}
     <form><label for="bring">Have a code from another device?</label><div><input id="bring" class="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Paste it here" aria-describedby="brought"><button>Add</button></div><p id="brought" role="status"></p></form></section>`);
   const own = box.querySelector('[readonly]'), copy = box.querySelector('button[type=button]'), form = box.querySelector('form'), say = t => { form.querySelector('[role=status]').textContent = t; };
   if (own) {
