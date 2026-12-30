@@ -190,13 +190,13 @@
   "difficulty": 7
  },
  {
-  "id": "quadrille-in-sixes",
-  "title": "Quadrille",
-  "difficulty": 7
- },
- {
   "id": "two-long-tables",
   "title": "Longways",
+  "difficulty": 8
+ },
+ {
+  "id": "quadrille-in-sixes",
+  "title": "Quadrille",
   "difficulty": 8
  }
 ]
