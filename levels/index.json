@@ -1,202 +1,43 @@
 [
- {
-  "id": "first-arrivals",
-  "title": "First arrivals",
-  "difficulty": 1
- },
- {
-  "id": "room-for-one-more",
-  "title": "Room for one more",
-  "difficulty": 1
- },
- {
-  "id": "separate-tables",
-  "title": "Separate tables",
-  "difficulty": 2
- },
- {
-  "id": "group-photograph",
-  "title": "Group photograph",
-  "difficulty": 2
- },
- {
-  "id": "only-two-came",
-  "title": "Only two came",
-  "difficulty": 2
- },
- {
-  "id": "garden-path",
-  "title": "The garden path",
-  "difficulty": 2
- },
- {
-  "id": "the-last-seat",
-  "title": "The last seat",
-  "difficulty": 3
- },
- {
-  "id": "pinwheel",
-  "title": "The pinwheel",
-  "difficulty": 4
- },
- {
-  "id": "fours",
-  "title": "Fourteen guests",
-  "difficulty": 4
- },
- {
-  "id": "striped-lawn",
-  "title": "The striped lawn",
-  "difficulty": 4
- },
- {
-  "id": "two-couples",
-  "title": "Two couples",
-  "difficulty": 2
- },
- {
-  "id": "wallflowers",
-  "title": "Wallflowers",
-  "difficulty": 3
- },
- {
-  "id": "receiving-line",
-  "title": "The receiving line",
-  "difficulty": 3
- },
- {
-  "id": "two-parasols",
-  "title": "Two parasols",
-  "difficulty": 4
- },
- {
-  "id": "the-longer-table",
-  "title": "The longer table",
-  "difficulty": 4
- },
- {
-  "id": "between-the-tables",
-  "title": "Between the tables",
-  "difficulty": 5
- },
- {
-  "id": "three-roses",
-  "title": "Three roses",
-  "difficulty": 2
- },
- {
-  "id": "parasol-in-the-way",
-  "title": "The parasol in the way",
-  "difficulty": 2
- },
- {
-  "id": "rose-walk",
-  "title": "The rose walk",
-  "difficulty": 4
- },
- {
-  "id": "two-benches",
-  "title": "Two benches",
-  "difficulty": 4
- },
- {
-  "id": "between-the-flower-beds",
-  "title": "Between the flower beds",
-  "difficulty": 5
- },
- {
-  "id": "narrow-garden",
-  "title": "The narrow garden",
-  "difficulty": 2
- },
- {
-  "id": "there-and-back",
-  "title": "The long way round",
-  "difficulty": 4
- },
- {
-  "id": "two-paths",
-  "title": "Two paths",
-  "difficulty": 5
- },
- {
-  "id": "three-a-side",
-  "title": "Three a side",
-  "difficulty": 5
- },
- {
-  "id": "three-avenues",
-  "title": "Three avenues",
-  "difficulty": 5
- },
- {
-  "id": "through-the-middle",
-  "title": "Through the middle",
-  "difficulty": 5
- },
- {
-  "id": "passing-the-plate",
-  "title": "Passing the plate",
-  "difficulty": 5
- },
- {
-  "id": "tea-for-twelve",
-  "title": "Pass the sugar",
-  "difficulty": 5
- },
- {
-  "id": "three-abreast",
-  "title": "Three abreast",
-  "difficulty": 5
- },
- {
-  "id": "wedding-party",
-  "title": "The wedding party",
-  "difficulty": 6
- },
- {
-  "id": "card-tables",
-  "title": "Card tables",
-  "difficulty": 6
- },
- {
-  "id": "the-maypole",
-  "title": "The maypole",
-  "difficulty": 6
- },
- {
-  "id": "five-to-a-table",
-  "title": "Five to a table",
-  "difficulty": 7
- },
- {
-  "id": "one-after-another",
-  "title": "Round dance",
-  "difficulty": 7
- },
- {
-  "id": "bench-by-the-roses",
-  "title": "The bench by the roses",
-  "difficulty": 5
- },
- {
-  "id": "window-seats",
-  "title": "Window seats",
-  "difficulty": 6
- },
- {
-  "id": "right-across-the-lawn",
-  "title": "Across the lawn",
-  "difficulty": 7
- },
- {
-  "id": "two-long-tables",
-  "title": "Longways",
-  "difficulty": 8
- },
- {
-  "id": "quadrille-in-sixes",
-  "title": "Quadrille",
-  "difficulty": 8
- }
+ {"id":"first-arrivals","title":"First arrivals","difficulty":1,"techniques":["corner"]},
+ {"id":"room-for-one-more","title":"Room for one more","difficulty":1,"techniques":["corner","partner","square"]},
+ {"id":"separate-tables","title":"Separate tables","difficulty":2,"techniques":["corner","partner","square","exit"]},
+ {"id":"group-photograph","title":"Group photograph","difficulty":2,"techniques":["four","exit"]},
+ {"id":"only-two-came","title":"Only two came","difficulty":2,"techniques":["corner","partner","square","cut","rim"]},
+ {"id":"garden-path","title":"The garden path","difficulty":2,"techniques":["partner","exit"]},
+ {"id":"the-last-seat","title":"The last seat","difficulty":3,"techniques":["corner","partner","square","exit","rim","ahead"]},
+ {"id":"pinwheel","title":"The pinwheel","difficulty":4,"techniques":["partner","square","cross","rim","ahead"]},
+ {"id":"fours","title":"Fourteen guests","difficulty":4,"techniques":["partner","edge","four","exit"]},
+ {"id":"striped-lawn","title":"The striped lawn","difficulty":4,"techniques":["partner","exit","cut","ahead"]},
+ {"id":"two-couples","title":"Two couples","difficulty":2,"techniques":["partner","exit","cut"]},
+ {"id":"a-seat-between","title":"A seat between","difficulty":3,"techniques":["partner","square","exit","cross","rim","opposite"]},
+ {"id":"wallflowers","title":"Wallflowers","difficulty":3,"techniques":["partner","edge","exit"]},
+ {"id":"receiving-line","title":"The receiving line","difficulty":3,"techniques":["corner","partner","exit"]},
+ {"id":"two-parasols","title":"Two parasols","difficulty":4,"techniques":["corner","partner","square","exit","rim","ahead"]},
+ {"id":"the-longer-table","title":"The longer table","difficulty":4,"techniques":["square","edge","four","exit","cross","rim","opposite"]},
+ {"id":"between-the-tables","title":"Between the tables","difficulty":5,"techniques":["corner","partner","square","four","exit","cross","rim"]},
+ {"id":"three-roses","title":"Three roses","difficulty":2,"techniques":["partner","square","rose"]},
+ {"id":"parasol-in-the-way","title":"The parasol in the way","difficulty":2,"techniques":["corner","partner","square","rose","exit","ahead"]},
+ {"id":"rose-walk","title":"The rose walk","difficulty":4,"techniques":["partner","square","rose","exit","ahead"]},
+ {"id":"two-benches","title":"Two benches","difficulty":4,"techniques":["partner","square","rose","exit","cut","rim","opposite","ahead"]},
+ {"id":"between-the-flower-beds","title":"Between the flower beds","difficulty":5,"techniques":["partner","square","rose","exit","cut","opposite","ahead"]},
+ {"id":"narrow-garden","title":"The narrow garden","difficulty":2,"techniques":["partner","square","edge","exit","rim"]},
+ {"id":"there-and-back","title":"The long way round","difficulty":4,"techniques":["corner","partner","square","edge","exit","cross","rim","ahead"]},
+ {"id":"two-paths","title":"Two paths","difficulty":5,"techniques":["partner","square","exit","cut"]},
+ {"id":"three-a-side","title":"Three a side","difficulty":5,"techniques":["corner","partner","square","exit","cut","rim","ahead"]},
+ {"id":"three-avenues","title":"Three avenues","difficulty":5,"techniques":["corner","partner","square","exit","cut","opposite","ahead"]},
+ {"id":"through-the-middle","title":"Through the middle","difficulty":5,"techniques":["partner","square","exit","cut","opposite","ahead"]},
+ {"id":"passing-the-plate","title":"Passing the plate","difficulty":5,"techniques":["partner","square","edge","exit","rim","ahead"]},
+ {"id":"tea-for-twelve","title":"Pass the sugar","difficulty":5,"techniques":["partner","square","edge","exit","rim","opposite","ahead"]},
+ {"id":"three-abreast","title":"Three abreast","difficulty":5,"techniques":["corner","partner","square","edge","exit","cut","ahead"]},
+ {"id":"wedding-party","title":"The wedding party","difficulty":6,"techniques":["partner","square","exit","cut","opposite","ahead"]},
+ {"id":"card-tables","title":"Card tables","difficulty":6,"techniques":["corner","partner","square","edge","exit","cross","rim","opposite","ahead"]},
+ {"id":"the-maypole","title":"The maypole","difficulty":6,"techniques":["corner","partner","square","edge","exit","cross","rim","ahead"]},
+ {"id":"five-to-a-table","title":"Five to a table","difficulty":7,"techniques":["partner","square","four","exit","cross","rim","opposite","ahead"]},
+ {"id":"one-after-another","title":"Round dance","difficulty":7,"techniques":["corner","partner","square","edge","exit","rim","ahead"]},
+ {"id":"bench-by-the-roses","title":"The bench by the roses","difficulty":5,"techniques":["partner","square","edge","rose","exit","rim","ahead"]},
+ {"id":"window-seats","title":"Window seats","difficulty":6,"techniques":["partner","square","edge","rose","exit","cut","opposite","ahead"]},
+ {"id":"right-across-the-lawn","title":"Across the lawn","difficulty":7,"techniques":["partner","square","edge","exit","cut","rim","ahead"]},
+ {"id":"two-long-tables","title":"Longways","difficulty":8,"techniques":["partner","square","edge","exit","cross","rim","opposite","ahead"]},
+ {"id":"quadrille-in-sixes","title":"Quadrille","difficulty":8,"techniques":["partner","square","edge","four","exit","cross","cut","rim","ahead"]}
 ]

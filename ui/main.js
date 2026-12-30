@@ -8,6 +8,7 @@ import { BoardView } from './board-view.js';
 import { overview } from './list.js';
 import { listen, NAMES } from './input.js';
 import { rules, rulesText, CONTROLS, TOUCH, KEYS, SOURCES } from './rules.js';
+import { hintsFor } from './hints.js';
 import { emit } from './events.js';
 import { hear, heard } from './hear.js';
 import { phraseOf } from './sound.js';
@@ -111,19 +112,20 @@ async function garden(id) {
     <header><a class="back" href="#/">${icon('back')}<span>All gardens</span>${cap('Esc')}</a><div class="what"><h1><span class="no">${n + 1}</span> <span class="name"></span></h1><p class="hard">Difficulty ${level.difficulty} of 10</p></div></header>
     <div class="stage"><div class="board" tabindex="0" role="application" aria-roledescription="garden" aria-describedby="say read"></div></div>
     <div class="below"><p class="say" id="say" role="status"></p><p class="read" id="read" role="status"></p><button type="button" class="text one" hidden><span></span>${cap('M')}</button><a class="on" hidden><span></span>${cap('Enter')}</a></div>
-    <div class="pens" role="group" aria-label="Draw with"${B.squares < 16 ? ' hidden' : ''}><div>${[0, 1, 2].map(swatch).join('')}</div><div>${[3, 4, 5, 6].map(swatch).join('')}</div></div>
+    <div class="pens" role="group" aria-label="Draw with"><div>${[0, 1, 2].map(swatch).join('')}</div><div>${[3, 4, 5, 6].map(swatch).join('')}</div></div>
     <div class="bar"><button type="button" class="undo" title="Undo (Z)">${icon('undo')}<span>Undo</span>${cap('Z')}</button><button type="button" class="redo" title="Redo (Y)">${icon('redo')}<span>Redo</span>${cap('Y')}</button><button type="button" class="restart">Restart</button></div>
-    <aside aria-label="Rules and controls"></aside></div>`);
+    <aside aria-label="Rules, controls and hints"></aside></div>`);
   const $ = s => page.querySelector(s), el = $('.board'), say = $('.say'), aside = $('aside');
   $('.name').textContent = level.title;
   const count = k => B.people.filter(p => p.kind === k).length;
   el.setAttribute('aria-label', `${level.title}. ${B.C} columns, ${B.R} rows. ${count('o')} guests${count('x') ? `, ${count('x')} loners` : ''}${B.roses.length ? `, ${B.roses.length} roses` : ''}. H: rules.`);
 
-  // Two folds of one make. The rules stand open until a garden with the same rules has been solved; what is opened or shut by hand stays so while one is here.
+  // Folds of one make. The rules stand open until a garden with the same rules has been solved; what is opened or shut by hand stays so while one is here.
   const kinds = ['base', ...(count('x') ? ['loner'] : []), ...(B.roses.length ? ['rose'] : [])], met = store.get('met', []), fresh = kinds.filter(k => !met.includes(k)), learning = kinds.some(k => !store.get('known', []).includes(k));
   const lines = t => t.map(s => `<p>${s}</p>`).join(''), fold = (c, name, text = '') => html(`<details class="fold ${c}"><summary>${name}</summary>${text}</details>`);
   const ruled = fold('ruled', `Rules${cap('H')}`), how = fold('how', 'Controls', `<div class="for-mouse">${lines(CONTROLS)}<h3>Keyboard</h3>${lines(KEYS)}</div><div class="for-touch">${lines(TOUCH)}</div>`);
   ruled.append(rules(B)); ruled.open = learning; aside.append(ruled, how);
+  const hints = hintsFor(level); if (hints.length) aside.append(fold('hints', 'Hints', `<p>Techniques for this garden, the easiest first.</p><dl>${hints.map(([name, text]) => `<div><dt>${name}</dt><dd>${text}</dd></div>`).join('')}</dl>`));
   const options = settingsBox(() => draw()); page.append(options);
   options.addEventListener('toggle', () => { if (!options.open && by !== 'keys') toBoard(); });
 
