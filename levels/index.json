@@ -25,18 +25,18 @@
   "difficulty": 2
  },
  {
+  "id": "garden-path",
+  "title": "The garden path",
+  "difficulty": 2
+ },
+ {
   "id": "the-last-seat",
   "title": "The last seat",
   "difficulty": 3
  },
  {
-  "id": "wallflowers",
-  "title": "Wallflowers",
-  "difficulty": 3
- },
- {
-  "id": "two-parasols",
-  "title": "Two parasols",
+  "id": "pinwheel",
+  "title": "The pinwheel",
   "difficulty": 4
  },
  {
@@ -45,13 +45,103 @@
   "difficulty": 4
  },
  {
+  "id": "striped-lawn",
+  "title": "The striped lawn",
+  "difficulty": 4
+ },
+ {
+  "id": "two-couples",
+  "title": "Two couples",
+  "difficulty": 2
+ },
+ {
+  "id": "wallflowers",
+  "title": "Wallflowers",
+  "difficulty": 3
+ },
+ {
+  "id": "receiving-line",
+  "title": "The receiving line",
+  "difficulty": 3
+ },
+ {
+  "id": "two-parasols",
+  "title": "Two parasols",
+  "difficulty": 4
+ },
+ {
+  "id": "the-longer-table",
+  "title": "The longer table",
+  "difficulty": 4
+ },
+ {
   "id": "the-front-row",
   "title": "The front row",
+  "difficulty": 4
+ },
+ {
+  "id": "between-the-tables",
+  "title": "Between the tables",
   "difficulty": 5
  },
  {
-  "id": "pinwheel",
-  "title": "The pinwheel",
+  "id": "three-roses",
+  "title": "Three roses",
+  "difficulty": 2
+ },
+ {
+  "id": "double-bend",
+  "title": "The double bend",
+  "difficulty": 3
+ },
+ {
+  "id": "rose-walk",
+  "title": "The rose walk",
+  "difficulty": 4
+ },
+ {
+  "id": "two-benches",
+  "title": "Two benches",
+  "difficulty": 4
+ },
+ {
+  "id": "between-the-flower-beds",
+  "title": "Between the flower beds",
+  "difficulty": 5
+ },
+ {
+  "id": "narrow-garden",
+  "title": "The narrow garden",
+  "difficulty": 2
+ },
+ {
+  "id": "there-and-back",
+  "title": "The long way round",
+  "difficulty": 4
+ },
+ {
+  "id": "two-paths",
+  "title": "Two paths",
+  "difficulty": 5
+ },
+ {
+  "id": "three-a-side",
+  "title": "Three a side",
+  "difficulty": 5
+ },
+ {
+  "id": "three-avenues",
+  "title": "Three avenues",
+  "difficulty": 5
+ },
+ {
+  "id": "through-the-middle",
+  "title": "Through the middle",
+  "difficulty": 5
+ },
+ {
+  "id": "eight-and-a-chair",
+  "title": "The empty chair",
   "difficulty": 4
  },
  {
@@ -60,29 +150,39 @@
   "difficulty": 5
  },
  {
-  "id": "the-long-way-round",
-  "title": "The long way round",
+  "id": "three-abreast",
+  "title": "Three abreast",
+  "difficulty": 5
+ },
+ {
+  "id": "middle-couple",
+  "title": "The couple in the middle",
   "difficulty": 6
  },
  {
-  "id": "bandstand",
-  "title": "The bandstand",
+  "id": "wedding-party",
+  "title": "The wedding party",
+  "difficulty": 6
+ },
+ {
+  "id": "the-maypole",
+  "title": "The maypole",
+  "difficulty": 6
+ },
+ {
+  "id": "five-to-a-table",
+  "title": "Five to a table",
   "difficulty": 7
  },
  {
-  "id": "round-dance",
+  "id": "one-after-another",
   "title": "Round dance",
-  "difficulty": 8
- },
- {
-  "id": "longways",
-  "title": "Longways",
-  "difficulty": 8
+  "difficulty": 7
  },
  {
   "id": "across-the-lawn",
   "title": "Across the lawn",
-  "difficulty": 7
+  "difficulty": 8
  },
  {
   "id": "window-seats",
@@ -90,18 +190,13 @@
   "difficulty": 6
  },
  {
-  "id": "quadrille",
-  "title": "Quadrille",
-  "difficulty": 9
- },
- {
-  "id": "nine-at-table",
-  "title": "Nine at table",
+  "id": "two-long-tables",
+  "title": "Longways",
   "difficulty": 8
  },
  {
-  "id": "the-empty-chair",
-  "title": "The empty chair",
+  "id": "quadrille",
+  "title": "Quadrille",
   "difficulty": 9
  }
 ]
