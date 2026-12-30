@@ -38,8 +38,15 @@ export function keyboard() {
   for (const [keys, text] of KEYS) { const dt = document.createElement('dt'), dd = document.createElement('dd'); dt.append(...keys.split(' ').map(k => Object.assign(document.createElement('kbd'), { textContent: k }))); dd.textContent = text; list.append(dt, dd); }
   return list;
 }
-export function rules(B) {
+const entries = B => { const texts = rulesText(B); return [...RULED, ...has(B, 'x') ? [LONER] : [], ...has(B, 'r') ? [ROSE] : []].map(([name, spec], i) => [name, texts[i], spec]); };
+const NEW = { loner: ['Loners'], rose: ['Roses'] };
+// What a new kind brings: its own rule, and for loners the rule for guests, which has grown.
+export const newRules = (B, fresh) => { const box = document.createElement('div'), names = [...fresh.flatMap(k => NEW[k] ?? []), ...fresh.includes('loner') ? ['Guests'] : []]; box.className = 'rules'; box.append(items(names.map(n => entries(B).find(e => e[0] === n)))); return box; };
+// All of them. A rule that is new to somebody who knows the others stands first and says so.
+export function rules(B, fresh = []) {
   const box = document.createElement('div'), e = example(exampleFor(B)), v = new BoardView(e.B, { still: true, band: 18 }), f = document.createElement('figure'), p = document.createElement('figcaption');
   v.draw({ ...e, breaches: [], done: false }); v.svg.setAttribute('role', 'img'); v.svg.removeAttribute('aria-hidden'); v.svg.setAttribute('aria-label', 'A solved example'); p.textContent = 'A solved example'; f.append(p, v.svg);
-  box.className = 'rules'; box.append(named([...RULED, ...has(B, 'x') ? [LONER] : [], ...has(B, 'r') ? [ROSE] : []], rulesText(B)), f); return box;
+  const fine = fresh.includes('base') ? [] : fresh.flatMap(k => NEW[k] ?? []), isNew = e => fine.includes(e[0]), all = entries(B), list = items([...all.filter(isNew), ...all.filter(e => !isNew(e))]);
+  [...list.querySelectorAll('dt')].slice(0, fine.length).forEach(dt => dt.append(Object.assign(document.createElement('span'), { className: 'new', textContent: 'New' })));
+  box.className = 'rules'; box.append(list, f); return box;
 }

@@ -7,7 +7,7 @@ import { openOnes, goOn } from '../core/way.js';
 import { BoardView } from './board-view.js';
 import { leaves, overview } from './list.js';
 import { listen, NAMES } from './input.js';
-import { rules, rulesText, controls, keyboard, CONTROLS, TOUCH, SOURCES } from './rules.js';
+import { rules, newRules, controls, keyboard, CONTROLS, TOUCH, SOURCES } from './rules.js';
 import { hints, hintsFor } from './hints.js';
 import { emit } from './events.js';
 import { hear, heard } from './hear.js';
@@ -59,7 +59,7 @@ const gestureFor = (B, { id, show }) => { const seen = store.get('shown', {}), k
 // ---- small drawings for the buttons ----
 const ICON = {
   undo: '<path class="i-line" d="M12 8L6 14l6 6M6 14h13a6 6 0 0 1 0 12h-3"/>', redo: '<path class="i-line" d="M20 8l6 6l-6 6M26 14H13a6 6 0 0 0 0 12h3"/>',
-  back: '<path class="i-line" d="M19 7L10 16l9 9"/>',
+  back: '<path class="i-line" d="M19 7L10 16l9 9"/>', close: '<path class="i-line" d="M9 9L23 23M23 9L9 23"/>',
 };
 const icon = k => `<svg class="icon" viewBox="0 0 32 32" aria-hidden="true">${ICON[k]}</svg>`;
 
@@ -132,24 +132,40 @@ async function garden(id) {
   document.title = `${level.title} – ${TITLE}`; document.body.className = 'at-garden';
   let shown = null, now = 0;                                       // now: which of several faults the line speaks of
   const page = html(`<div class="play">
-    <header><a class="back" href="#/">${icon('back')}<span>All gardens</span>${cap('Esc')}</a><div class="what"><h1><span class="no">${n + 1}</span> <span class="name"></span></h1><p class="hard" role="img" aria-label="Difficulty ${level.difficulty} of 10" title="Difficulty ${level.difficulty} of 10">${leaves(level.difficulty)}</p><p class="before" hidden><svg viewBox="-9 -9 18 18" aria-hidden="true"><g class="blossom">${blossom(0, 0, 6)}</g></svg><span>Solved</span></p></div></header>
+    <header><a class="back" href="#/">${icon('back')}<span>All gardens</span>${cap('Esc')}</a><div class="what"><h1><span class="no">${n + 1}</span> <span class="name"></span></h1><p class="hard" role="img" aria-label="Difficulty ${level.difficulty} of 10" title="Difficulty ${level.difficulty} of 10">${leaves(level.difficulty)}</p><p class="before" hidden><svg viewBox="-9 -9 18 18" aria-hidden="true"><g class="blossom">${blossom(0, 0, 6)}</g></svg><span>Solved</span></p></div><button type="button" class="text help">Help</button></header>
     <div class="stage"><div class="board" tabindex="0" role="application" aria-roledescription="garden" aria-describedby="say read"></div></div>
     <div class="below"><div class="won"><p class="bloom" aria-hidden="true">Solved</p><p class="tally"></p><button type="button" class="replay">Play again</button>${garland()}</div><p class="say" id="say" role="status"></p><p class="read" id="read" role="status"></p><button type="button" class="text one" hidden><span></span>${cap('M')}</button><a class="on" hidden><span></span>${cap('Enter')}</a></div>
     <div class="pens" role="group" aria-label="Draw with"><div>${[0, 1, 2].map(swatch).join('')}</div><div>${[3, 4, 5, 6].map(swatch).join('')}</div></div>
     <div class="bar"><button type="button" class="undo" title="Undo (Z)">${icon('undo')}<span>Undo</span>${cap('Z')}</button><button type="button" class="redo" title="Redo (Y)">${icon('redo')}<span>Redo</span>${cap('Y')}</button><button type="button" class="restart">Restart</button></div>
-    <aside aria-label="Rules, controls and hints"></aside></div>`);
+    <aside aria-label="Rules, controls and hints"></aside><dialog class="guide"></dialog></div>`);
   const $ = s => page.querySelector(s), el = $('.board'), say = $('.say'), aside = $('aside');
   $('.name').textContent = level.title;
   const count = k => B.people.filter(p => p.kind === k).length;
   el.setAttribute('aria-label', `${level.title}. ${B.C} columns, ${B.R} rows. ${count('o')} guests${count('x') ? `, ${count('x')} loners` : ''}${B.roses.length ? `, ${B.roses.length} roses` : ''}. H: rules.`);
 
-  // Folds of one make. The rules stand open until a garden with the same rules has been solved; what is opened or shut by hand stays so while one is here.
+  // Beside the garden: three folds in a column of their own. The rules stand open until a garden with the same rules has been solved; what is opened or shut by hand stays so while one is here.
+  // Where there is no such column (`--column`), Help opens the same three in a sheet over the garden, and a rule that is new is shown in one before the garden is played.
   const kinds = ['base', ...(count('x') ? ['loner'] : []), ...(B.roses.length ? ['rose'] : [])], met = store.get('met', []), fresh = kinds.filter(k => !met.includes(k)), learning = kinds.some(k => !store.get('known', []).includes(k));
-  const fold = (c, name, text = '') => html(`<details class="fold ${c}"><summary>${name}</summary>${text}</details>`);
-  const ruled = fold('ruled', `Rules${cap('H')}`), how = fold('how', 'Controls', '<div class="for-mouse"></div><div class="for-touch"></div>');
-  how.addEventListener('toggle', () => { const [m, t] = how.querySelectorAll('div'); if (how.open && !m.firstChild) { m.append(controls('mouse'), html('<h3>Keyboard</h3>'), keyboard()); t.append(controls('touch')); } });      // drawn when first asked for
-  ruled.append(rules(B)); ruled.open = learning; aside.append(ruled, how);
-  if (hintsFor(level).length) { const f = fold('hints', 'Hints', '<p>Techniques for this garden, the easiest first.</p>'); f.addEventListener('toggle', () => { if (f.open && !f.querySelector('dl')) f.append(hints(level)); }); aside.append(f); }      // drawn when first asked for
+  const column = () => getComputedStyle(page).getPropertyValue('--column').trim() === '1', known = () => store.set('met', [...new Set([...store.get('met', []), ...kinds])]);
+  const TOPICS = [['ruled', 'Rules', () => [rules(B, fresh)]], ['how', 'Controls', () => { const [m, t] = ['mouse', 'touch'].map(k => html(`<div class="for-${k}"></div>`)); m.append(controls('mouse'), html('<h3>Keyboard</h3>'), keyboard()); t.append(controls('touch')); return [m, t]; }],
+    ...hintsFor(level).length ? [['hints', 'Hints', () => [html('<p>Techniques for this garden, the easiest first.</p>'), hints(level)]]] : []];
+  const folds = TOPICS.map(([c, name, fill]) => { const f = html(`<details class="fold ${c}"><summary>${name}${c === 'ruled' ? cap('H') : ''}</summary></details>`), full = () => { if (f.open && !f.children[1]) f.append(...fill()); }; f.addEventListener('toggle', full); f.open = c === 'ruled' && learning; full(); return f; }), ruled = folds[0];      // drawn when first asked for
+  aside.append(...folds);
+  const guide = $('.guide');
+  function help(topic = 'ruled') {
+    guide.className = 'guide tall'; guide.setAttribute('aria-label', 'Help');
+    guide.replaceChildren(html(`<div class="tabs">${TOPICS.map(([c, name]) => `<button type="button" data-topic="${c}">${name}</button>`).join('')}<button type="button" class="close" aria-label="Close">${icon('close')}</button></div>`), html('<div class="text-of"></div>'));
+    const body = guide.lastElementChild, to = c => { guide.querySelectorAll('[data-topic]').forEach(b => b.setAttribute('aria-pressed', b.dataset.topic === c)); body.className = 'text-of ' + c; body.replaceChildren(...TOPICS.find(t => t[0] === c)[2]()); body.scrollTop = 0; };
+    guide.querySelectorAll('[data-topic]').forEach(b => { b.onclick = () => to(b.dataset.topic); }); to(topic); guide.showModal();
+  }
+  function introduce() {
+    toBoard();                                                     // where the focus goes back to
+    const all = fresh.includes('base'), name = all ? 'Rules' : fresh.length > 1 ? 'New rules' : 'New rule'; guide.className = 'guide'; guide.setAttribute('aria-label', name);
+    guide.replaceChildren(html(`<h2>${name}</h2>`), html('<div class="text-of ruled"></div>'), html('<button type="button" class="on close" autofocus>Start</button>')); guide.children[1].append(all ? rules(B) : newRules(B, fresh)); guide.showModal(); guide.children[1].scrollTop = 0;
+  }
+  guide.addEventListener('click', ev => { if (ev.target === guide || ev.target.closest('.close')) guide.close(); });      // the sheet itself is only met beside its contents: the shaded garden
+  guide.addEventListener('close', () => { known(); toBoard(); });
+  $('.help').onclick = () => help();
   const options = settingsBox(() => draw()); page.append(options);
   options.addEventListener('toggle', () => { if (!options.open && by !== 'keys') toBoard(); });
 
@@ -158,7 +174,7 @@ async function garden(id) {
 
   let told = '', course = null, quick = false;
   const gesture = gestureFor(B, level);
-  const hint = () => news && play.empty ? news : by === 'keys' ? (used.keys ? '' : KEYHINT) : gesture && !used[gesture[0]] ? (by === 'touch' ? TOUCH : CONTROLS)[gesture[2]] : '';
+  const hint = () => by === 'keys' ? (used.keys ? '' : KEYHINT) : gesture && !used[gesture[0]] ? (by === 'touch' ? TOUCH : CONTROLS)[gesture[2]] : '';
   // ---- what has just happened, told once, at the moment it is first seen ----
   const line = l => ({ id: l, ids: B.lines.length, a: B.lines[l].a, b: B.lines[l].b });
   function happened(c, st, way) {
@@ -243,24 +259,13 @@ async function garden(id) {
   const toBoard = () => el.focus({ preventScroll: true });
   page.addEventListener('click', ev => { const b = ev.target.closest('.undo, .redo, .restart, .replay, .one, .pens button'); if (b && (ev.detail > 0 || b.hidden || b.disabled || getComputedStyle(b).visibility === 'hidden')) toBoard(); });
 
-  // Beside the garden the folds have a column of their own, which scrolls. On an upright screen they stand below it, and the page scrolls. The garden gets its height once, when it is opened:
-  // the whole width if there is any way, somewhat less while the rules are being learnt and can thereby be read without scrolling, as long as the squares stay large enough for a finger.
-  const stacked = () => getComputedStyle(page).getPropertyValue('--stacked').trim() === '1', text = ruled.querySelector('.rules dl');
-  if (fresh.length) store.set('met', [...new Set([...met, ...kinds])]);
-  let news = '';                                                   // a rule that is new here and is not in sight
-  function layStage() {
-    if (!stacked()) return page.style.removeProperty('--stage');
-    const over = page.classList.contains('finished'); page.classList.remove('finished');      // the garden is as large as while it is played
-    const was = ruled.open, high = e => e.getBoundingClientRect().height, rows = B.R + view.band / 50, cols = B.C + view.band / 50, whole = Math.min(page.clientWidth, cols * 150) / cols * rows;
-    ruled.open = learning; const fixed = high($('header')) + high($('.pens')) + high($('.bar')) + high($('.below')), one = high(how.firstElementChild) + 2, room = innerHeight - fixed, all = room - one - (learning ? high(text) + 12 : one + 10), first = learning ? room - one - high(text.firstElementChild) - 12 : all, open = all / rows < 40 && !store.get('known', []).length ? first : all; ruled.open = was; page.classList.toggle('finished', over);      // before anything is solved at least the first rule is in sight
-    const full = Math.min(whole, room), h = full <= open || open / rows < 40 ? full : open; page.style.setProperty('--stage', Math.floor(h + Math.max(0, Math.min(28, (h <= open ? open : room) - h))) + 'px');
-  }
   // Pressed with the mouse, a fold gives the keys back to the garden; in the column it is brought into sight whole.
-  for (const d of [ruled, how]) { d.firstElementChild.addEventListener('click', ev => { if (ev.detail) toBoard(); }); d.addEventListener('toggle', () => { if (d.open && laid && !stacked()) d.scrollIntoView({ block: 'nearest' }); }); }
+  for (const d of folds) { d.firstElementChild.addEventListener('click', ev => { if (ev.detail) toBoard(); }); d.addEventListener('toggle', () => { if (d.open && laid) d.scrollIntoView({ block: 'nearest' }); }); }
   let laid = false; requestAnimationFrame(() => setTimeout(() => { laid = true; }));
 
   const keys = ev => {
     if (options.open) { if (ev.key === 'Escape') shut(options); return; }
+    if (guide.open) { if (/^[h?]$/i.test(ev.key)) guide.close(); return; }      // Escape shuts it by itself
     if (ev.target.closest?.('input') || ev.target.closest?.('summary') && /^( |Enter)$/.test(ev.key)) return;
     const k = ev.key.toLowerCase(), mod = ev.ctrlKey || ev.metaKey;
     if (k === 'enter' && play.done && !ev.repeat && !ev.defaultPrevented && !ev.target.closest('a, button')) return $('a.on').click();
@@ -268,7 +273,7 @@ async function garden(id) {
     else if (mod || ev.altKey) return;
     else if (/^[1-7]$/.test(k)) { if (!play.done) take([0, ...COLOURS][k - 1]); }
     else if (k === 'm') { if (!$('.one').hidden) one(); }
-    else if (k === 'h' || k === '?') ruled.open = !ruled.open;
+    else if (k === 'h' || k === '?') { if (column()) ruled.open = !ruled.open; else help(); }
     else if (k === 'escape') location.hash = '#/';
     // The board's own keys work wherever the focus is, except that moving and Space belong to what has it: rules being read, a button.
     else if (!el.contains(ev.target) && (/^[cwasd]$/.test(k) || ev.target === document.body && /^arrow|^ $|^enter$/.test(k))) { input.key(ev); toBoard(); }
@@ -282,11 +287,11 @@ async function garden(id) {
   }, 25000 + Math.random() * 30000); };
   page.addEventListener('pointermove', rest, { passive: true }); later();
 
-  leave = () => { cease(); for (const t of ['pointerup', 'pointercancel', 'keyup', 'blur']) removeEventListener(t, cease); clearTimeout(idle); clearTimeout(ending); ending = 0; emit('leave'); removeEventListener('resize', layStage); document.removeEventListener('keydown', keys); input.stop(); };
-  app.replaceChildren(page); scrollTo(0, 0); layStage(); addEventListener('resize', layStage);
-  if (fresh.length && !fresh.includes('base') && text.getBoundingClientRect().bottom > innerHeight) news = fresh.includes('rose') ? rulesText(B).at(-1) : 'Loners see no one.';
+  leave = () => { cease(); for (const t of ['pointerup', 'pointercancel', 'keyup', 'blur']) removeEventListener(t, cease); clearTimeout(idle); clearTimeout(ending); ending = 0; emit('leave'); document.removeEventListener('keydown', keys); input.stop(); };
+  app.replaceChildren(page); scrollTo(0, 0);
+  if (fresh.length) { if (column()) known(); else introduce(); }
   draw(); emit('open', { garden: id, board: B, ids: B.lines.length, couples: count('o') / 2 });
-  toBoard();
+  if (!guide.open) toBoard();
 }
 
 const go = () => { const id = decodeURIComponent(location.hash.replace(/^#\/?/, '')); return (id ? garden(id) : list()).catch(fail); };
