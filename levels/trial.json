@@ -8,8 +8,8 @@
  {"id":"trial-turned","title":"The other way up","difficulty":4,"techniques":["partner","number","numedge","exit"]},
  {"id":"trial-hall","title":"The hall","difficulty":5,"techniques":["partner","number","numedge","exit"]},
  {"id":"trial-side-rooms","title":"Side rooms","difficulty":4,"techniques":["number","numedge","exit"]},
- {"id":"trial-spiral","title":"Round and round","difficulty":4,"techniques":["partner","number","exit","opposite","beside"]},
+ {"id":"trial-spiral","title":"Round and round","difficulty":3,"techniques":["partner","number","exit","opposite","beside"]},
  {"id":"trial-rose-row","title":"Roses in a row","difficulty":5,"techniques":["partner","number","numedge","rose","exit"]},
- {"id":"trial-two-arms","title":"Two arms","difficulty":5,"techniques":["corner","number","exit"]},
- {"id":"trial-labyrinth","title":"The labyrinth","difficulty":6,"techniques":["partner","number","exit","opposite","beside"]}
+ {"id":"trial-river","title":"The river","difficulty":4,"techniques":["partner","number","numedge","exit"]},
+ {"id":"trial-beetle","title":"The beetle","difficulty":5,"techniques":["partner","number","numedge","exit"]}
 ]
