@@ -8,6 +8,6 @@
  {"id":"trial-turned","title":"The other way up","difficulty":4,"techniques":["partner","number","numedge","exit"]},
  {"id":"trial-hall","title":"The hall","difficulty":5,"techniques":["partner","number","numedge","exit"]},
  {"id":"trial-side-rooms","title":"Side rooms","difficulty":4,"techniques":["number","numedge","exit"]},
- {"id":"trial-crooked","title":"The crooked garden","difficulty":5,"techniques":["partner","number","numedge","square","four","rose","exit","opposite","beside"]},
- {"id":"trial-full-house","title":"Full house","difficulty":6,"techniques":["partner","number","four","exit"]}
+ {"id":"trial-crooked","title":"The crooked garden","difficulty":7,"techniques":["partner","number","numedge","square","four","rose","exit","opposite","beside"]},
+ {"id":"trial-full-house","title":"Full house","difficulty":8,"techniques":["partner","number","four","exit"]}
 ]
