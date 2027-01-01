@@ -2,7 +2,7 @@
  {"id":"trial-first-stare","title":"The first starer","difficulty":2,"techniques":["partner","square","stare","exit"]},
  {"id":"trial-kept-apart","title":"Kept apart","difficulty":3,"techniques":["corner","partner","square","four","stare","exit"]},
  {"id":"trial-above-below","title":"Above and below","difficulty":4,"techniques":["partner","number","numedge","fournum","stare","exit"]},
- {"id":"trial-between-stares","title":"Between two starers","difficulty":5,"techniques":["partner","number","fournum","stare"]},
- {"id":"trial-two-starers","title":"Two starers","difficulty":5,"techniques":["partner","number","numedge","fournum","stare","exit"]},
+ {"id":"trial-between-stares","title":"Between two starers","difficulty":4,"techniques":["partner","number","fournum","stare"]},
+ {"id":"trial-two-starers","title":"Two starers","difficulty":6,"techniques":["partner","number","numedge","fournum","stare","exit","opposite"]},
  {"id":"trial-open-lane","title":"The open lane","difficulty":6,"techniques":["partner","number","numedge","stare","exit"]}
 ]
