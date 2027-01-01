@@ -23,6 +23,7 @@ function stares(B, view, marked, finished) {
   const settle = () => { for (let more = true; more;) { more = false; for (const i of doubt) { const { by } = B.lines[i], v = by.some(j => view[j] === 1) ? -1 : by.every(j => view[j] === -1) ? 1 : 0; if (v) { view[i] = v; doubt.delete(i); more = true; } } } };
   settle(); if (finished && doubt.size) { const on = choose(B, view, [...doubt]); for (const i of doubt) view[i] = !on || on.has(i) ? 1 : -1; }
   for (const i of all) { const { stare, by } = B.lines[i]; if (!stare && by.length) view[i] = by.some(j => view[j] === 1) ? -1 : marked(i) || by.every(j => view[j] === -1) ? 1 : 0; }
+  B.lines.forEach(({ by }, i) => { if (!view[i] && by.some(j => view[j] === 1)) view[i] = -1; });      // ground not settled yet: the stare cuts the look all the same
 }
 // The garden is finished and several stares could each cut the other: those which leave everybody content.
 function choose(B, view, doubt) {
