@@ -21,8 +21,9 @@ export const SOURCES = 'Loops that pass every point, after Naoki Inaba; fences t
 
 // The squares inside the loop; `#` or a capital. Each is a right finish by the judge (tested).
 export const EXAMPLES = { '': ['O###O', '#o.o#', '##.##'], x: ['O###O', '#o.o#', '#X.##'], r: ['O###O', '#oro#', '##.##'], xr: ['O###O', '#oro#', '#X.##'], n: ['O#T#O', '#o.o#', '##.##'], nx: ['O#T#O', '#o.o#', '#X.##'], nr: ['O#T#O', '#oro#', '##.##'], nxr: ['O#T#O', '#oro#', '#X.##'],
-  s: ['O.S##', '#.#..', 'O###O', '..#.#', '##O.O'], xs: ['O###O', '..X..', 'S###O', '..X..', 'O###O'], ns: ['O.S##', '#.#..', 'O###O', '..#.#', 'O#T.O'], nxs: ['OT##O', '..X..', 'S###O', '..X..', 'O###O'] };      // T: a guest who sees two
-export const exampleFor = B => EXAMPLES[(has(B, 'n') ? 'n' : '') + (has(B, 'x') ? 'x' : '') + (has(B, 's') ? 's' : has(B, 'r') ? 'r' : '')];
+  s: ['O.S##', '#.#..', 'O###O', '..#.#', '##O.O'], xs: ['O###O', '..X..', 'S###O', '..X..', 'O###O'], ns: ['O.S##', '#.#..', 'O###O', '..#.#', 'O#T.O'], nxs: ['OT##O', '..X..', 'S###O', '..X..', 'O###O'],
+  rs: ['O###O', '..#..', 'S#R#O', '..#..', 'O###O'], xrs: ['O###O', '..X..', 'S#R#O', '..X..', 'O###O'], nrs: ['OT##O', '..#..', 'S#R#O', '..#..', 'O###O'], nxrs: ['OT##O', '..X..', 'S#R#O', '..X..', 'O###O'] };      // T: a guest who sees two
+export const exampleFor = B => EXAMPLES[(has(B, 'n') ? 'n' : '') + (has(B, 'x') ? 'x' : '') + (has(B, 'r') ? 'r' : '') + (has(B, 's') ? 's' : '')];
 export function example(rows) {
   const B = readBoard(rows.join('\n').replaceAll('#', '.').toLowerCase().replaceAll('t', '2')), marks = noMarks(B), inside = q => q !== B.world && /[#A-Z]/.test(rows.join('')[q]);
   B.sides.forEach(({ squares: [a, b] }, e) => { marks.sides[e] = inside(a) !== inside(b) ? 1 : 0; });
