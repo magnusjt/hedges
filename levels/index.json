@@ -53,8 +53,10 @@
  {"id":"trial-across","title":"The first starer","difficulty":3,"techniques":["partner","stare","exit","opposite","beside"]},
  {"id":"trial-two-stares","title":"Two floors","difficulty":4,"techniques":["partner","stare","exit","opposite","beside"]},
  {"id":"trial-whole-party","title":"The whole party","difficulty":4,"techniques":["partner","number","numedge","rose","stare","exit"]},
+ {"id":"trial-long-way","title":"The long way","difficulty":5,"techniques":["corner","partner","number","numedge","rose","stare","exit","opposite"]},
  {"id":"trial-crooked","title":"The crooked garden","difficulty":7,"techniques":["partner","number","numedge","square","four","rose","exit","opposite","beside"]},
  {"id":"trial-one-rose","title":"One rose","difficulty":7,"techniques":["partner","number","numedge","square","four","fournum","rose","exit","cross","rim","opposite","beside"]},
  {"id":"trial-one-long-look","title":"Long looks","difficulty":7,"techniques":["partner","number","numedge","stare","exit","opposite"]},
+ {"id":"trial-starer-rose","title":"The starer by the rose","difficulty":7,"techniques":["corner","partner","number","numedge","square","rose","stare","exit","opposite","ahead"]},
  {"id":"quadrille-in-sixes","title":"Quadrille","difficulty":8,"techniques":["partner","square","edge","four","exit","cross","cut","rim","ahead"]}
 ]

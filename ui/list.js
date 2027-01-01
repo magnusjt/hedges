@@ -25,7 +25,7 @@ export const leaves = n => `<svg class="leaves" viewBox="0 0 ${n * 17.5 + 3} 24"
 export function overview(title, all) {
   const page = document.createElement('div'); page.className = 'list';
   const solved = all.filter(l => l.state === 'solved').length;
-  page.innerHTML = `<header><h1></h1><p class="count">${solved} of ${all.length} solved</p></header><div class="way"><svg class="path" aria-hidden="true"><path class="kerb"/><path class="walk"/><g class="walker person o">${PERSON.o}</g></svg><ol class="plans"></ol></div>`;
+  page.innerHTML = `<header><h1></h1><p class="count">${all.length ? `${solved} of ${all.length} solved` : 'There are no trial puzzles right now. <a href="./">Go to the main game</a>'}</p></header><div class="way"><svg class="path" aria-hidden="true"><path class="kerb"/><path class="walk"/><g class="walker person o">${PERSON.o}</g></svg><ol class="plans"></ol></div>`;
   page.querySelector('h1').textContent = title;
   const ol = page.querySelector('ol');
   all.forEach((l, i) => {
