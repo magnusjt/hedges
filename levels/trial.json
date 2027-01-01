@@ -1,4 +1,3 @@
 [
- {"id":"trial-everybody","title":"The summer party","difficulty":9,"techniques":["corner","partner","square","edge","four","exit","ahead"]},
- {"id":"trial-out-of-step","title":"Out of step","difficulty":7,"techniques":["partner","square","four","exit","cross","rim","ahead"]}
+ {"id":"trial-long-rows","title":"Two long rows","difficulty":6,"techniques":["partner","number","numedge","fournum","rose","stare","exit","opposite"]}
 ]
