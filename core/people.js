@@ -32,7 +32,8 @@ export function moods(B, f, { broken = true } = {}) {
   });
 }
 
-// How far somebody sees now, in the four directions: until hedge, a person or the edge. `far` sides are crossed, the first `sure` of them known to be empty:
+const overSquare = (B, { a, b, flat }, r, c) => { const p = B.people[a], q = B.people[b]; return flat ? r === p.r && c > p.c && c < q.c : c === p.c && r > p.r && r < q.r; };
+// How far somebody sees now, in the four directions: until hedge, a person, a stare or the edge. `far` sides are crossed, the first `sure` of them known to be empty:
 // marked so, or on the way to one marked as seen, or to the one whom this person has turned to.
 export function looks(B, f, i) {
   const { r, c } = B.people[i], to = settled(B, f, i);
@@ -46,6 +47,7 @@ export function looks(B, f, i) {
       if ((free || f.marks.sides[e] === OPEN) && sure === far) sure++;
       far++; y += dr; x += dc;
       const p = B.personAt[B.square(y, x)]; if (p >= 0) return stop('person', p);
+      if (B.lines.some((l, j) => l.stare && f.view[j] === 1 && l.flat !== !dr && overSquare(B, l, y, x))) return stop('stare');
     }
   });
 }

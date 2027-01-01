@@ -37,11 +37,12 @@ export function breaches(B, f, marks) {
   });
 
   marks.lines.forEach((v, l) => { if (v && f.view[l] === -1) out.push({ kind: 'couple-parted', line: l }); });
+  B.lines.forEach((l, i) => { if (l.stare && f.view[i] === 1) for (const j of l.by) if (j > i && f.view[j] === 1) out.push({ kind: 'stares-cross', line: i, over: j }); });
   B.roses.forEach((r, i) => { if (r.lines.every(l => f.view[l] === -1)) out.push({ kind: 'rose-dark', rose: i }); });
   return out;
 }
 
-export const breachKey = b => `${b.kind} ${b.post ?? b.person ?? b.rose ?? b.line ?? b.sides.join()}`;
+export const breachKey = b => `${b.kind} ${b.post ?? b.person ?? b.rose ?? (b.over ? b.line + ' ' + b.over : b.line) ?? b.sides.join()}`;
 export function breachPlace(B, b) {                 // row and column, in squares
   if ('post' in b) return [Math.floor(b.post / (B.C + 1)), b.post % (B.C + 1)];
   if ('line' in b) { const p = B.people[B.lines[b.line].a], q = B.people[B.lines[b.line].b]; return [(p.r + q.r + 1) / 2, (p.c + q.c + 1) / 2]; }

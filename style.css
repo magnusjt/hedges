@@ -1,6 +1,6 @@
 :root {
   color-scheme: light;
-  --field: #bcc697; --leaf1: #3d7436; --leaf2: #7d7414; --leaf3: #a8620f; --leaf4: #ad3f17; --leaf5: #951b22; --kerb: #97a274; --sketch: #28452f; --page: #e6dcc4; --ink: #33372c; --soft: #6b6a55; --hair: #b9ae90; --paper: #f1ead8; --accent: #a8291c; --pair: #2a5f96;
+  --field: #bcc697; --leaf1: #3d7436; --leaf2: #7d7414; --leaf3: #a8620f; --leaf4: #ad3f17; --leaf5: #951b22; --kerb: #97a274; --sketch: #28452f; --page: #e6dcc4; --ink: #33372c; --soft: #6b6a55; --hair: #b9ae90; --paper: #f1ead8; --accent: #a8291c; --pair: #2a5f96; --stare: #c4501a; --stare-deep: #a33206;
   --gravel: #efe6d0; --peb1: #cbbb97; --peb2: #fbf7ea; --bare: #cdd0ab; --tint0: #a5cbe4; --tint1: #f3bd86; --tint2: #cfb3e0; --tint3: #f3e17f;
   --lawn1: #a9c384; --lawn2: #9ab874; --grid: #86875f; --post: #6d5136;
   --hedge: #28452f; --hedge-dark: #1a3022; --hedge-lit: #3d6540; --hedge-light: #6d9158; --cast: #39402855;
@@ -11,7 +11,7 @@
   font-family: "Palatino Linotype", Palatino, "Book Antiqua", "URW Palladio L", serif; font-size: 17px; line-height: 1.4;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme=light]) { color-scheme: dark;
-  --field: #2c3632; --leaf1: #74b566; --leaf2: #bdb548; --leaf3: #e2a03f; --leaf4: #e27440; --leaf5: #dd4a42; --kerb: #4d5b53; --sketch: #6fae6c; --page: #202426; --ink: #e2dfd0; --soft: #a5a797; --hair: #4a5050; --paper: #2a3133; --accent: #ff8a70; --pair: #8cc0ee;
+  --field: #2c3632; --leaf1: #74b566; --leaf2: #bdb548; --leaf3: #e2a03f; --leaf4: #e27440; --leaf5: #dd4a42; --kerb: #4d5b53; --sketch: #6fae6c; --page: #202426; --ink: #e2dfd0; --soft: #a5a797; --hair: #4a5050; --paper: #2a3133; --accent: #ff8a70; --pair: #8cc0ee; --stare: #ff9a4d; --stare-deep: #b83c08;
   --gravel: #2a2e30; --peb1: #3b4145; --peb2: #15181a; --bare: #3a4743; --tint0: #2f5b7c; --tint1: #84501f; --tint2: #5b4480; --tint3: #766a1e;
   --lawn1: #35523f; --lawn2: #3c5b47; --grid: #84917f; --post: #b07a4c;
   --hedge: #4f8a57; --hedge-dark: #1d3a26; --hedge-lit: #6fae6c; --hedge-light: #a9d694; --cast: #00000066;
@@ -19,7 +19,7 @@
   --silk: #7a6ba8; --silk2: #9686c2; --rib: #efeaf6; --petal: #d4485f; --petal-line: #4a0c1a; --cross: #b5bb9e;
 } }
 :root[data-theme=dark] { color-scheme: dark;
-  --field: #2c3632; --leaf1: #74b566; --leaf2: #bdb548; --leaf3: #e2a03f; --leaf4: #e27440; --leaf5: #dd4a42; --kerb: #4d5b53; --sketch: #6fae6c; --page: #202426; --ink: #e2dfd0; --soft: #a5a797; --hair: #4a5050; --paper: #2a3133; --accent: #ff8a70; --pair: #8cc0ee;
+  --field: #2c3632; --leaf1: #74b566; --leaf2: #bdb548; --leaf3: #e2a03f; --leaf4: #e27440; --leaf5: #dd4a42; --kerb: #4d5b53; --sketch: #6fae6c; --page: #202426; --ink: #e2dfd0; --soft: #a5a797; --hair: #4a5050; --paper: #2a3133; --accent: #ff8a70; --pair: #8cc0ee; --stare: #ff9a4d; --stare-deep: #b83c08;
   --gravel: #2a2e30; --peb1: #3b4145; --peb2: #15181a; --bare: #3a4743; --tint0: #2f5b7c; --tint1: #84501f; --tint2: #5b4480; --tint3: #766a1e;
   --lawn1: #35523f; --lawn2: #3c5b47; --grid: #84917f; --post: #b07a4c;
   --hedge: #4f8a57; --hedge-dark: #1d3a26; --hedge-lit: #6fae6c; --hedge-light: #a9d694; --cast: #00000066;
@@ -57,7 +57,7 @@ a { color: inherit; }
 .straw { fill: var(--straw); stroke: var(--line); stroke-width: 2.2; } .weave { fill: none; stroke: var(--weave); stroke-width: 1.4; stroke-linecap: round; }
 /* the band is straw too: a dark ring looks like an eye, a coloured bow like part of a face, a straight crease like a coin */
 .band { fill: var(--band); } .sprig { fill: var(--hedge-lit); stroke: var(--line); stroke-width: 1.1; }
-.crown { fill: var(--crown); stroke: none; } .disc { fill: var(--crown); stroke: var(--line); stroke-width: 2.2; } .number { fill: var(--line); font: 800 32px/1 system-ui, sans-serif; text-anchor: middle; user-select: none; } .crease { fill: none; stroke: var(--weave); stroke-width: 2; stroke-linecap: round; }
+.crown { fill: var(--crown); stroke: none; } .disc { fill: var(--crown); stroke: var(--line); stroke-width: 2.2; } .stare .lid { fill: var(--line); stroke: var(--stare); stroke-width: 3; } .stare .white { fill: #fff; } .stare .pupils { fill: var(--stare-deep); transition: transform .3s; } .number { fill: var(--line); font: 800 32px/1 system-ui, sans-serif; text-anchor: middle; user-select: none; } .crease { fill: none; stroke: var(--weave); stroke-width: 2; stroke-linecap: round; }
 .silk { fill: var(--silk); stroke: var(--line); stroke-width: 2.2; } .silk2 { fill: var(--silk2); } .rib { stroke: var(--rib); stroke-width: 1.5; fill: none; stroke-linecap: round; } .tip { fill: var(--rib); stroke: var(--line); stroke-width: 1.3; }
 .hair { fill: var(--hair-brown); stroke: var(--line); stroke-width: 2; } .parting { fill: none; stroke: var(--hair-lit); stroke-width: 1.6; } .page { fill: var(--bloom); stroke: var(--line); stroke-width: 1.8; } .page-lines { fill: none; stroke: var(--band); stroke-width: 1.4; }
 /* The poses. Every one of them can be read in a still picture. */
@@ -73,7 +73,7 @@ a { color: inherit; }
 .light { opacity: 0; } .light.on { opacity: 1; } .light .sure { fill: var(--look); fill-opacity: .2; } .light .maybe { fill: var(--look); fill-opacity: .08; } .light .met { stroke: var(--look); stroke-width: 4; } .light .maybe.met { stroke-dasharray: 5 8; stroke-opacity: .6; }
 .going .h-mass { fill: var(--hedge); } .going .h-dark { fill: var(--hedge-dark); } .going .h-lit { fill: var(--hedge-lit); } .going .h-light { fill: var(--hedge-light); }
 .petal { fill: var(--petal); stroke: var(--petal-line); stroke-width: 1.8; } .roseleaf { fill: var(--hedge-lit); stroke: var(--hedge-dark); stroke-width: 1.5; }
-.couple, .rim { fill: none; stroke: var(--pair); stroke-width: 10; stroke-linecap: round; } .rim { stroke: var(--paper); stroke-width: 17; }
+.couple, .rim { fill: none; stroke: var(--pair); stroke-width: 10; stroke-linecap: round; } .rim { stroke: var(--paper); stroke-width: 17; } .couple.staring { stroke: var(--stare); stroke-width: 12; }
 .pull .couple { stroke-dasharray: .1 17; } .pull .rim { display: none; } .rein path { fill: none; stroke: var(--pair); stroke-width: 6; stroke-linecap: round; stroke-dasharray: 1 13; }
 .hover rect { fill: var(--paper); opacity: .3; } .hover .pill, .target .pill { fill: none; stroke: var(--ink); stroke-width: 3; stroke-dasharray: 7 6; opacity: .75; }
 .ghost { opacity: .42; } .ghost path { fill: var(--hedge); } .ghost .lit { fill: var(--hedge-lit); } .loose { opacity: .4; }

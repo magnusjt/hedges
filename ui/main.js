@@ -1,6 +1,6 @@
 // The two screens: the list of gardens, and one garden.
 import { TITLE } from '../config.js';
-import { readBoard, COLOURS } from '../core/board.js';
+import { readBoard, COLOURS, HEDGE } from '../core/board.js';
 import { Play } from '../core/play.js';
 import { read, hedgeOf } from '../core/marks.js';
 import { judge } from '../core/judge.js';
@@ -49,9 +49,9 @@ const standing = s => { const m = new Map(); for (const p of s?.steps?.slice(0, 
 const BREACH = {
   'post-crowded': () => 'The hedge branches at this post.', 'post-missed': () => 'The loop misses this post.', 'ring-short': () => 'The loop misses a post.', 'rings': (_, b) => `The hedge forms ${b.count > 2 ? 'more than one loop' : 'two loops'}.`,
   'sees-two': n => `This guest sees ${['two', 'three', 'four'][n - 2]} people.`, 'sees-nobody': (n, b, p) => p?.need > 1 ? `There are not ${['two', 'three'][p.need - 2]} people left for this guest to see.` : 'This guest sees no one.', 'loner-seen': () => 'This loner sees someone.',
-  'couple-parted': () => 'These two do not see each other.', 'rose-dark': () => 'No guests see each other here.',
+  'couple-parted': (n, b, p, hedge) => hedge ? 'These two do not see each other.' : 'A stare blocks this view.', 'stares-cross': () => 'Two stares cross here.', 'rose-dark': () => 'No guests see each other here.',
 };
-const fault = (B, f, b) => BREACH[b.kind]('person' in b ? B.people[b.person].lines.filter(l => f.view[l] === 1).length : 0, b, B.people[b.person]);
+const fault = (B, f, b) => BREACH[b.kind]('person' in b ? B.people[b.person].lines.filter(l => f.view[l] === 1).length : 0, b, B.people[b.person], 'line' in b && B.lines[b.line].sides.some(e => f.side[e] === HEDGE));
 
 // A gesture is shown once, in the first garden where it helps, one in each garden, and goes when it has been used. index.json may name another garden for one: "show": "couple".
 const KEYHINT = 'Arrows: move. W A S D: hedge. The rest is under Controls.';
@@ -143,12 +143,12 @@ async function garden(id) {
     <aside aria-label="Rules, controls and hints"></aside><dialog class="guide"></dialog></div>`);
   const $ = s => page.querySelector(s), el = $('.board'), say = $('.say'), aside = $('aside');
   $('.name').textContent = level.title;
-  const count = k => B.people.filter(p => p.kind === k).length, numbers = B.people.filter(p => p.need > 1).length;
-  el.setAttribute('aria-label', `${level.title}. ${B.C} columns, ${B.R} rows. ${count('o')} guests${numbers ? `, ${numbers} of them with a number` : ''}${count('x') ? `, ${count('x')} loners` : ''}${B.roses.length ? `, ${B.roses.length} roses` : ''}.`);
+  const count = k => B.people.filter(p => p.kind === k).length, numbers = B.people.filter(p => p.need > 1).length, starers = B.people.filter(p => p.stares).length;
+  el.setAttribute('aria-label', `${level.title}. ${B.C} columns, ${B.R} rows. ${count('o')} guests${numbers ? `, ${numbers} of them with a number` : ''}${starers ? `, ${starers} of them starers` : ''}${count('x') ? `, ${count('x')} loners` : ''}${B.roses.length ? `, ${B.roses.length} roses` : ''}.`);
 
   // Beside the garden: a row of three names, and the text of one of them below. The rules stand open at first; what is opened or shut by hand stays so while one is here.
   // Where there is no such column (`--column`), Help opens the same three in a sheet over the garden. A rule that is new is shown in a sheet before the garden is played, on every screen.
-  const kinds = ['base', ...(numbers ? ['number'] : []), ...(count('x') ? ['loner'] : []), ...(B.roses.length ? ['rose'] : [])], met = store.get('met', []), fresh = kinds.filter(k => !met.includes(k));
+  const kinds = ['base', ...(numbers ? ['number'] : []), ...(count('x') ? ['loner'] : []), ...(B.roses.length ? ['rose'] : []), ...(starers ? ['starer'] : [])], met = store.get('met', []), fresh = kinds.filter(k => !met.includes(k));
   const column = () => getComputedStyle(page).getPropertyValue('--column').trim() === '1', known = () => store.set('met', [...new Set([...store.get('met', []), ...kinds])]);
   const TOPICS = [['ruled', 'Rules', () => [rules(B)]], ['how', 'Controls', () => { const [m, t] = ['mouse', 'touch'].map(k => html(`<div class="for-${k}"></div>`)); m.append(controls('mouse'), html('<h3>Keyboard</h3>'), keyboard()); t.append(controls('touch')); return [m, t]; }],
     ...hintsFor(level).length ? [['hints', 'Hints', () => [html('<p>Techniques for this garden, the easiest first.</p>'), hints(level)]]] : []];

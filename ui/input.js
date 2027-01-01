@@ -159,7 +159,7 @@ export function listen(host) {
   // ---- keyboard ----
   function describe(q) {
     const { marks, view: { side } } = play(), i = personOn(q), r = Math.floor(q / B.C), c = q % B.C, out = [squareName(B, q)];
-    if (i >= 0) out.push(B.people[i].kind === 'x' ? 'loner' : B.people[i].need > 1 ? `guest who sees ${B.people[i].need}` : 'guest'); else if (B.roses.some(p => p.r === r && p.c === c)) out.push('rose');
+    if (i >= 0) out.push(B.people[i].kind === 'x' ? 'loner' : B.people[i].need > 1 ? `guest who sees ${B.people[i].need}` : B.people[i].stares ? 'starer' : 'guest'); else if (B.roses.some(p => p.r === r && p.c === c)) out.push('rose');
     if (marks.squares[q]) out.push(NAMES[COLOURS.indexOf(marks.squares[q])].toLowerCase());
     const near = [['above', B.sideAbove(r, c)], ['right', B.sideLeft(r, c + 1)], ['below', B.sideAbove(r + 1, c)], ['left', B.sideLeft(r, c)]];
     for (const [v, t] of [[HEDGE, 'hedge '], [OPEN, 'empty ']]) { const which = near.filter(([, e]) => side[e] === v).map(n => n[0]).join(', '); if (which) out.push(t + which); }

@@ -18,7 +18,7 @@ export class BoardView {
     const svg = this.svg = document.createElementNS(NS, 'svg');
     this.#frame(opts.band ?? BAND);
     svg.setAttribute('class', 'garden'); svg.setAttribute('aria-hidden', 'true');
-    const people = B.people.map(p => `<g class="person ${p.kind}${p.need > 1 ? ' numbered' : ''}" transform="translate(${X(p.c + .5)} ${X(p.r + .5)})"><circle class="fuss" r="43"/>${p.need > 1 ? numbered(p.need) : PERSON[p.kind]}</g>`).join('');
+    const people = B.people.map(p => `<g class="person ${p.kind}${p.need > 1 ? ' numbered' : p.stares ? ' starer' : ''}" transform="translate(${X(p.c + .5)} ${X(p.r + .5)})"><circle class="fuss" r="43"/>${p.need > 1 ? numbered(p.need) : PERSON[p.stares ? 's' : p.kind]}</g>`).join('');
     const roses = B.roses.map(p => `<g class="rose" transform="translate(${X(p.c + .5)} ${X(p.r + .5)})"><circle class="fuss" r="37"/>${rose}</g>`).join('');
     const squares = B.rows.flatMap((l, r) => [...l].map((_, c) => `<rect x="${X(c)}" y="${X(r)}" width="${CELL}" height="${CELL}" fill="url(#${this.id}-bare)"/>`)).join('');
     const line = ({ flat, r, c }) => flat ? `M${X(c) + 9} ${X(r)}h82` : `M${X(c)} ${X(r) + 9}v82`;
@@ -75,6 +75,7 @@ export class BoardView {
       else if ('post' in b) { const [x, y] = this.post(b.post); alarm += `<circle class="ring${dim}" cx="${x}" cy="${y}" r="21"/>`; }
       else if ('person' in b) fuss.set(b.person, at);
       else if ('rose' in b) dark.set(b.rose, at);
+      else if ('line' in b && !B.lines[b.line].sides.some(e => f.side[e] === HEDGE)) for (const j of b.over ? [b.over] : B.lines[b.line].by.filter(j => f.view[j] === 1)) { const [x, y] = this.#meet(b.line, j); alarm += `<circle class="ring${dim}" cx="${x}" cy="${y}" r="26"/>`; }
       else if ('line' in b) for (const e of B.lines[b.line].sides) { if (f.side[e] === HEDGE) { const [x, y] = this.mid(e); alarm += `<circle class="ring${dim}" cx="${x}" cy="${y}" r="26"/>`; } }
       else { const d = b.sides.map(e => { const s = B.sides[e]; return `M${X(s.c)} ${X(s.r)}${s.flat ? 'h' : 'v'}100`; }).join(''); alarm += `<g class="branch loop${dim}"><path class="under" d="${d}"/><path d="${d}"/></g>`; }
     });
@@ -150,10 +151,11 @@ export class BoardView {
     const { B } = this, all = moods(B, f, { broken: state.people !== false });
     all.forEach(({ mood, to }, i) => {
       const key = mood + to.join(); if (this.mood[i] === key) return; const was = this.mood[i]; this.mood[i] = key;
-      const el = this.personEls[i], still = B.people[i].need > 1, pose = this.stand[i] = { mood, a: to.length && !still ? this.#to(i, to[0]) : 0 };      // a guest with a number does not turn: the number stays upright
+      const el = this.personEls[i], still = B.people[i].need > 1 || B.people[i].stares, pose = this.stand[i] = { mood, a: to.length && !still ? this.#to(i, to[0]) : 0 };      // a guest with a number does not turn: the number stays upright
       if (mood === 'two' && !still) {                                // stands between them and points at both
         const [p, q] = to.slice(0, 2).map(l => this.#to(i, l)), d = ((q - p) % 360 + 540) % 360 - 180; pose.a = p + d / 2; pose.l = Math.abs(d / 2); pose.r = -Math.abs(d / 2);
       }
+      if (B.people[i].stares) { const a = (to.length === 1 ? this.#to(i, to[0]) : 0) * Math.PI / 180, on = to.length === 1 ? 1 : 0; el.querySelector('.pupils').style.transform = `translate(${Math.round(-Math.sin(a) * 4 * on)}px,${Math.round(Math.cos(a) * 3 * on)}px)`; }
       this.#pose(i, pose);
       if (!change) return;
       const head = el.querySelector('.head');
@@ -171,7 +173,7 @@ export class BoardView {
     let rein = '', pull = '';
     if (h) {
       const pulls = h.dx !== undefined, caught = h.line >= 0, a = caught ? this.#to(h.person, h.line) : pulls ? Math.atan2(-h.dx, h.dy) * 180 / Math.PI : this.angle[h.person];
-      now.forEach((i, k) => { this.personEls[i].classList.add('held'); this.#pose(i, this.B.people[i].need > 1 ? { mood: 'waits', a: 0 } : { mood: pulls ? 'found' : 'waits', a: a + k * 180 }, !k); });
+      now.forEach((i, k) => { this.personEls[i].classList.add('held'); this.#pose(i, this.B.people[i].need > 1 || this.B.people[i].stares ? { mood: 'waits', a: 0 } : { mood: pulls ? 'found' : 'waits', a: a + k * 180 }, !k); });
       const [x, y] = this.person(h.person), d = pulls ? Math.hypot(h.dx, h.dy) : 0;
       if (caught && h.loose) pull = this.#pair(h.line); else if (!caught && d > .56) { const t = this.#reach(h) * CELL; if (t > 53) rein = `<path d="M${x + h.dx / d * 53} ${y + h.dy / d * 53}L${x + h.dx / d * t} ${y + h.dy / d * t}"/>`; }
     }
@@ -189,7 +191,9 @@ export class BoardView {
   }
   #other(l, i) { const { a, b } = this.B.lines[l]; return a === i ? b : a; }
 // The link is a line from hat to hat, over hands and shadows, and nothing else.
-  #pair(i) { const l = this.B.lines[i], [x1, y1] = this.person(l.a), [x2, y2] = this.person(l.b), o = 34, d = l.flat ? `M${x1 + o} ${y1}H${x2 - o}` : `M${x1} ${y1 + o}V${y2 - o}`; return `<path class="rim" d="${d}"/><path class="couple" d="${d}"/>`; }
+  #pair(i) { const l = this.B.lines[i], [x1, y1] = this.person(l.a), [x2, y2] = this.person(l.b), o = 34, d = l.flat ? `M${x1 + o} ${y1}H${x2 - o}` : `M${x1} ${y1 + o}V${y2 - o}`; return `<path class="rim" d="${d}"/><path class="couple${l.stare ? ' staring' : ''}" d="${d}"/>`; }
+  // Where two lines cross.
+  #meet(i, j) { const [l, m] = [i, j].map(k => this.B.lines[k]), [f, u] = l.flat ? [l, m] : [m, l]; return [this.person(u.a)[0], this.person(f.a)[1]]; }
   // Three pieces of hedge at one post are easily overlooked: each arm is lined out, on top of the leaves.
   #branch(p, side, dim) {
     const [x, y] = this.post(p), d = this.B.atPost[p].filter(e => side[e] === HEDGE).map(e => { const [mx, my] = this.mid(e); return `M${x} ${y}L${x + (mx - x) * .9} ${y + (my - y) * .9}`; }).join('');
@@ -218,7 +222,7 @@ export class BoardView {
     if (i < 0) { g.classList.remove('on'); this.svg.classList.remove('lit'); return; }
     const [x, y] = this.person(i); let o = `<circle class="sure" cx="${x}" cy="${y}" r="46"/>`;
     for (const { dir: [dx, dy], far, sure, end, person } of looks(this.B, this.f, i)) {
-      const reach = n => end === 'person' && n === far ? n * 100 - 44 : n * 100 + 50 - (end === 'hedge' && n === far ? 9 : 0);
+      const reach = n => end === 'person' && n === far ? n * 100 - 44 : n * 100 + 50 - (n < far ? 0 : end === 'hedge' ? 9 : end === 'stare' ? 56 : 0);
       const beam = (a, b, cls) => { if (b <= a) return; for (const w of [27, 19, 11]) { const p = (t, s) => dx ? `${x + dx * t} ${y + s}` : `${x + s} ${y + dy * t}`; o += `<path class="${cls}" d="M${p(a, -w)}L${p(b, -w)}L${p(b, w)}L${p(a, w)}Z"/>`; } };
       const known = sure === far ? reach(far) : sure * 100 + 50; beam(32, known, 'sure'); if (known < reach(far)) beam(known, reach(far), 'maybe');
       if (person >= 0) { const [px, py] = this.person(person); o += `<circle class="${sure === far ? 'sure' : 'maybe'} met" cx="${px}" cy="${py}" r="45"/>`; }

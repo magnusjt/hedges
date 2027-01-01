@@ -88,7 +88,9 @@ export const rose = (() => {
 
 // The number stands on the hat, so that it goes along when the hat is lifted.
 export const numbered = n => guest.replace(/<path class="sprig"[^>]*>/, `<circle class="disc" cy="-4" r="18.500"/><text class="number" y="7">${n}</text>`);
-export const PERSON = { o: guest, x: loner };
+// A starer has two eyes on the hat. They stay upright and move to where the stare goes.
+const starer = guest.replace(/<path class="sprig"[^>]*>/, '<g class="stare"><circle class="lid" cy="-3" r="20"/><path class="white" d="M-15-5L-2-1Q-3 7-9 7Q-15 6-15-5ZM15-5L2-1Q3 7 9 7Q15 6 15-5Z"/><g class="pupils"><circle cx="-7.500" cy="1.500" r="3.200"/><circle cx="7.500" cy="1.500" r="3.200"/></g></g>');
+export const PERSON = { o: guest, x: loner, s: starer };
 
 // The player's colours, each with a faint texture of its own for those who do not tell them apart by hue.
 const TINTS = ['', 'M0 25L25 0M0 50L50 0M0 75L75 0M0 100L100 0M25 100L100 25M50 100L100 50M75 100L100 75', 'M20 0v100M40 0v100M60 0v100M80 0v100', 'M0 20h100M0 40h100M0 60h100M0 80h100'];

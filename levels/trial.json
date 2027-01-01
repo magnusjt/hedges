@@ -1,15 +1,8 @@
 [
- {"id":"trial-first-twos","title":"Five twos","difficulty":1,"techniques":["number","numedge"]},
- {"id":"trial-corners","title":"Twos in the corners","difficulty":2,"techniques":["number","numedge","exit"]},
- {"id":"trial-ten-guests","title":"Ten guests","difficulty":3,"techniques":["partner","number","numedge","exit"]},
- {"id":"trial-threes","title":"Four threes","difficulty":3,"techniques":["number","numedge","exit"]},
- {"id":"trial-one-three","title":"Six twos and a three","difficulty":3,"techniques":["number","numedge","exit"]},
- {"id":"trial-winding","title":"The winding path","difficulty":5,"techniques":["number","numedge","exit"]},
- {"id":"trial-turned","title":"The other way up","difficulty":4,"techniques":["partner","number","numedge","exit"]},
- {"id":"trial-hall","title":"The hall","difficulty":6,"techniques":["partner","number","numedge","exit"]},
- {"id":"trial-side-rooms","title":"Side rooms","difficulty":4,"techniques":["number","numedge","exit"]},
- {"id":"trial-spiral","title":"Round and round","difficulty":3,"techniques":["partner","number","exit","opposite","beside"]},
- {"id":"trial-crooked","title":"The crooked garden","difficulty":7,"techniques":["partner","number","numedge","square","four","rose","exit","opposite","beside"]},
- {"id":"trial-full-house","title":"Full house","difficulty":6,"techniques":["partner","number","four","fournum","exit"]},
- {"id":"trial-one-rose","title":"One rose","difficulty":8,"techniques":["partner","number","numedge","square","four","fournum","rose","exit","cross","rim","opposite","beside"]}
+ {"id":"trial-first-stare","title":"The first starer","difficulty":2,"techniques":["partner","square","stare","exit"]},
+ {"id":"trial-kept-apart","title":"Kept apart","difficulty":3,"techniques":["corner","partner","square","four","stare","exit"]},
+ {"id":"trial-above-below","title":"Above and below","difficulty":4,"techniques":["partner","number","numedge","fournum","stare","exit"]},
+ {"id":"trial-between-stares","title":"Between two starers","difficulty":5,"techniques":["partner","number","fournum","stare"]},
+ {"id":"trial-two-starers","title":"Two starers","difficulty":5,"techniques":["partner","number","numedge","fournum","stare","exit"]},
+ {"id":"trial-open-lane","title":"The open lane","difficulty":6,"techniques":["partner","number","numedge","stare","exit"]}
 ]
