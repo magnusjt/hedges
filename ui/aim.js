@@ -13,13 +13,13 @@ export function toSide(s, { x, y }) { const [a, b, c, d] = ends(s); return Math.
 
 // was: what was aimed at a moment ago. Gives { side } or { square }, or null outside.
 export function aim(B, p, was = null, { zone = ZONE, memory = MEMORY } = {}) {
-  const { x, y } = p, inside = x >= 0 && y >= 0 && x < B.C && y < B.R;
+  const { x, y } = p, inside = !B.gone(Math.floor(y), Math.floor(x));
   if (x < -RIM || y < -RIM || x > B.C + RIM || y > B.R + RIM) return null;
   const c = clamp(Math.floor(x), B.C - 1), r = clamp(Math.floor(y), B.R - 1), square = B.square(r, c);
   const wide = typeof zone === 'function' ? zone(square) : zone, near = new Set([B.sideAbove(r, c), B.sideAbove(r + 1, c), B.sideLeft(r, c), B.sideLeft(r, c + 1)]);
   if (was?.side >= 0) near.add(was.side);
   let best = inside ? { square } : null, low = inside ? wide - (was?.square === square ? memory : 0) : Infinity;
-  for (const side of near) { const d = toSide(B.sides[side], p) - (was?.side === side ? memory : 0); if (d < low) { low = d; best = { side }; } }
+  for (const side of near) { if (B.sides[side].off) continue; const d = toSide(B.sides[side], p) - (was?.side === side ? memory : 0); if (d < low) { low = d; best = { side }; } }
   return best;
 }
 

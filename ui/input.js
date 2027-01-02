@@ -19,12 +19,12 @@ export const NAMES = ['Inside', 'Outside', 'Blue', 'Orange', 'Violet', 'Yellow']
 export function listen(host) {
   const { el, view } = host, { B } = view, off = new AbortController(), on = (t, k, f) => t.addEventListener(k, f, { signal: off.signal });
   const play = () => host.play;
-  let g = null, cursor = -1, last = 0, asking = false;
+  let g = null, cursor = -1, last = B.rows.join('').search(/[^_]/), asking = false;
   let hot = null, fresh = null;      // what the pointer is on; and the place just pressed, which offers nothing before the pointer has left it
 
   const at = ev => { const b = view.svg.getBoundingClientRect(), k = (B.C * CELL + 2 * view.band) / b.width; return { x: ((ev.clientX - b.x) * k - view.band) / CELL, y: ((ev.clientY - b.y) * k - view.band) / CELL, px: k / CELL }; };
   const clampTo = (v, max) => Math.max(0, Math.min(max, v));
-  const squareAt = ({ x, y }) => x < 0 || y < 0 || x >= B.C || y >= B.R ? -1 : B.square(Math.floor(y), Math.floor(x));
+  const squareAt = ({ x, y }) => B.gone(Math.floor(y), Math.floor(x)) ? -1 : B.square(Math.floor(y), Math.floor(x));
   const personOn = q => q >= 0 ? B.personAt[q] : -1, guestOn = q => { const i = personOn(q); return i >= 0 && B.people[i].kind !== 'x' ? i : -1; }, guestAt = p => guestOn(squareAt(p));
   const other = (l, i) => B.lines[l].a === i ? B.lines[l].b : B.lines[l].a;
   // The line from a guest to the nearest person that way, if the two can be linked or are: no loner, and no hedge between. Whether it is right is not asked.
@@ -68,7 +68,7 @@ export function listen(host) {
     ev.preventDefault(); el.focus({ preventScroll: true }); cursor = -1; asking = false; view.cursor(-1); view.hover(null); gaze(-1);
     if (!a) return;
     el.setPointerCapture(ev.pointerId);
-    last = B.square(clampTo(Math.floor(p.y), B.R - 1), clampTo(Math.floor(p.x), B.C - 1));               // where the keys go on
+    { const r = clampTo(Math.floor(p.y), B.R - 1), c = clampTo(Math.floor(p.x), B.C - 1); if (!B.gone(r, c)) last = B.square(r, c); }               // where the keys go on
     const me = g = { id: ev.pointerId, mouse, right: ev.button === 2 || ev.ctrlKey, last: p, start: p, home: squareAt(p), slack: SLACK[mouse ? 'mouse' : 'touch'] * p.px };      // Ctrl and click is the right button of a Mac
     if (a.side >= 0) g.stroke = new Stroke(B, a.side, p, { zone: zone(p, mouse) }); else { g.over = [a.square]; g.guest = g.right || host.pen ? -1 : guestOn(a.square); }
     if (!mouse && !host.pen) {
@@ -184,7 +184,7 @@ export function listen(host) {
       host.commit(link(l)); return show();
     }
     if (asking) { asking = false; view.hold(null); }
-    if (arrow) { cursor = B.square(clampTo(r + arrow[0], B.R - 1), clampTo(c + arrow[1], B.C - 1)); return show(); }
+    if (arrow) { let y = r + arrow[0], x = c + arrow[1]; while (y >= 0 && x >= 0 && y < B.R && x < B.C && B.gone(y, x)) { y += arrow[0]; x += arrow[1]; } if (!B.gone(y, x)) cursor = B.square(y, x); return show(); }      // over a gap in the garden
     if (side) {
       const e = { ArrowUp: B.sideAbove(r, c), ArrowDown: B.sideAbove(r + 1, c), ArrowLeft: B.sideLeft(r, c), ArrowRight: B.sideLeft(r, c + 1) }[side];
       host.commit(lay([e], ev.shiftKey), { sides: [{ side: e }] }); return show();

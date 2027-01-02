@@ -4,10 +4,10 @@ import { noMarks, read } from '../core/marks.js';
 import { BoardView } from './board-view.js';
 import { items } from './pictures.js';
 
-const has = (B, k) => k === 'r' ? B.roses.length > 0 : k === 'n' ? B.people.some(p => p.need > 1) : k === 's' ? B.people.some(p => p.stares) : B.people.some(p => p.kind === k);
+const has = (B, k) => k === '_' ? B.rows.some(l => l.includes('_')) : k === 'r' ? B.roses.length > 0 : k === 'n' ? B.people.some(p => p.need > 1) : k === 's' ? B.people.some(p => p.stares) : B.people.some(p => p.kind === k);
 export const rulesText = B => [
   'Draw a single closed loop of hedge along the dotted lines, visiting every post (brown dot) exactly once.',
-  `Guests (straw hats) ${has(B, 'x') ? 'and loners (parasols) ' : ''}may be inside or outside the loop. They see horizontally and vertically until their view is blocked by the hedge or by another person.`,
+  `Guests (straw hats) ${has(B, 'x') ? 'and loners (parasols) ' : ''}may be inside or outside the loop. They see horizontally and vertically until their view is blocked by the hedge or by another person.${has(B, '_') ? ' Where the garden has no square, nobody can see across.' : ''}`,
   `Every guest${has(B, 'n') ? ' without a number' : ''} sees exactly one other guest${has(B, 'x') ? ', and no loners' : ''}.`,
   ...has(B, 'n') ? [`A guest with a number sees exactly that many guests${has(B, 'x') ? ', and no loners' : ''}.`] : [],
   ...has(B, 'x') ? ['Loners see no one.'] : [],
@@ -44,7 +44,7 @@ export function keyboard() {
   return list;
 }
 const entries = B => { const texts = rulesText(B); return [...RULED, ...has(B, 'n') ? [NUMBER] : [], ...has(B, 'x') ? [LONER] : [], ...has(B, 'r') ? [ROSE] : [], ...has(B, 's') ? [STARER] : []].map(([name, spec], i) => [name, texts[i], spec]); };
-const NEW = { number: ['Guests with a number'], loner: ['Loners'], rose: ['Roses'], starer: ['Starers'] };
+const NEW = { number: ['Guests with a number'], loner: ['Loners'], rose: ['Roses'], starer: ['Starers'], outline: ['What people see'] };
 // What a new kind brings: its own rule, and for loners and numbers the rule for guests, which has grown.
 export const newRules = (B, fresh) => { const box = document.createElement('div'), names = [...fresh.flatMap(k => NEW[k] ?? []), ...fresh.includes('loner') || fresh.includes('number') ? ['Guests'] : []]; box.className = 'rules'; box.append(items(names.map(n => entries(B).find(e => e[0] === n)))); return box; };
 // All of them, and a solved example.

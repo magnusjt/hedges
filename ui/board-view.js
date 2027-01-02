@@ -20,12 +20,12 @@ export class BoardView {
     svg.setAttribute('class', 'garden'); svg.setAttribute('aria-hidden', 'true');
     const people = B.people.map(p => `<g class="person ${p.kind}${p.need > 1 ? ' numbered' : p.stares ? ' starer' : ''}" transform="translate(${X(p.c + .5)} ${X(p.r + .5)})"><circle class="fuss" r="43"/>${p.need > 1 ? numbered(p.need) : PERSON[p.stares ? 's' : p.kind]}</g>`).join('');
     const roses = B.roses.map(p => `<g class="rose" transform="translate(${X(p.c + .5)} ${X(p.r + .5)})"><circle class="fuss" r="37"/>${rose}</g>`).join('');
-    const squares = B.rows.flatMap((l, r) => [...l].map((_, c) => `<rect x="${X(c)}" y="${X(r)}" width="${CELL}" height="${CELL}" fill="url(#${this.id}-bare)"/>`)).join('');
+    const squares = B.rows.flatMap((l, r) => [...l].map((sign, c) => sign === '_' ? '<g/>' : `<rect x="${X(c)}" y="${X(r)}" width="${CELL}" height="${CELL}" fill="url(#${this.id}-bare)"/>`)).join('');
     const line = ({ flat, r, c }) => flat ? `M${X(c) + 9} ${X(r)}h82` : `M${X(c)} ${X(r) + 9}v82`;
     svg.innerHTML = `<defs>${patterns(this.id)}<clipPath id="${this.id}-lens"><circle r="1"/></clipPath></defs><g id="${this.id}-all">
       <g class="squares">${squares}</g><g class="covers"></g>
       <g class="hover"></g>
-      <g class="grid">${B.sides.map(s => `<path d="${line(s)}"/>`).join('')}</g>
+      <g class="grid">${B.sides.map(s => s.off ? '<path/>' : `<path d="${line(s)}"/>`).join('')}</g>
       <g class="light"></g>
       <g class="h-shadow" transform="translate(5 8)"></g><g class="h-mass"></g><g class="h-dark"></g><g class="h-lit"></g><g class="h-light"></g><g class="going"></g><g class="posts"></g>
       <g class="crosses"></g>${roses}<g class="people">${people}</g><g class="looks"></g><g class="pull"></g><g class="blossoms"></g><g class="alarm"></g><g class="cursor"></g></g><g class="rein"></g><g class="loupe"></g>`;
@@ -33,7 +33,7 @@ export class BoardView {
     this.g = Object.fromEntries(['covers', 'hover', 'light', 'looks', 'pull', 'rein', 'posts', 'going', 'crosses', 'blossoms', 'alarm', 'cursor', 'loupe', ...LAYERS].map(k => [k, $(k)]));
     this.squareEls = [...$('squares').children]; this.sideEls = [...$('grid').children];
     this.personEls = [...svg.querySelectorAll('.person')]; this.roseEls = [...svg.querySelectorAll('.rose')];
-    this.g.posts.innerHTML = Array.from({ length: B.posts }, (_, p) => { const [x, y] = this.post(p); return `<circle cx="${x}" cy="${y}" r="6.500"/>`; }).join('');
+    this.g.posts.innerHTML = Array.from({ length: B.posts }, (_, p) => { if (!B.atPost[p].length) return '<g/>'; const [x, y] = this.post(p); return `<circle cx="${x}" cy="${y}" r="6.500"/>`; }).join('');
     this.postEls = [...this.g.posts.children]; if (opts.still) $('blossoms').after(this.g.posts);          // in the example the posts are seen on the hedge
     this.grown = new Map(); this.covers = new Map(); this.was = {}; this.leaves = []; this.text = {}; this.loose = this.looking = this.newest = -1; this.last = null;
     this.angle = B.people.map(() => 0); this.mood = B.people.map(() => ''); this.stand = B.people.map(() => ({ mood: 'waits', a: 0 })); this.held = null;
@@ -53,6 +53,7 @@ export class BoardView {
     const change = this.last && !this.opts.still ? this.#change(state, shade, done) : null; this.f = f;
     this.svg.classList.toggle('done', done);
     this.squareEls.forEach((el, q) => {
+      if (B.gone(Math.floor(q / B.C), q % B.C)) return;
       const ground = !shade[q] ? 'bare' : shade[q] === INSIDE ? 'lawn' : shade[q] === OUTSIDE ? 'gravel' : 'tint' + (COLOURS.indexOf(shade[q]) - 2), old = this.was[q]; if (old === ground) return;
       el.setAttribute('fill', `url(#${this.id}-${this.was[q] = ground})`); if (change) this.#cover(q, old, change.ground.get(q));
     });
@@ -233,12 +234,12 @@ export class BoardView {
   // ---- the finish ----
   // The hedge flowers from the place where it closed, both ways round, and meets on the far side.
   #blossoms(side, from) {
-    const { B } = this, rnd = dice(11), start = from >= 0 ? from : side.indexOf(HEDGE); let at = B.sides[start].posts[1], came = start, o = '', k = 0; const half = B.posts / 2;
+    const { B } = this, rnd = dice(11), start = from >= 0 ? from : side.indexOf(HEDGE); let at = B.sides[start].posts[1], came = start, o = '', k = 0; const posts = B.onPosts.length, half = posts / 2;
     do {
-      const s = B.sides[came], [x, y] = this.mid(came), n = rnd() < .45 ? 2 : 1, way = (k <= half ? k : B.posts - k) / half;
+      const s = B.sides[came], [x, y] = this.mid(came), n = rnd() < .45 ? 2 : 1, way = (k <= half ? k : posts - k) / half;
       for (let i = 0; i < n; i++) { const t = rnd() * 84 - 42, w = rnd() * 12 - 7; o += `<g class="blossom" data-way="${way.toFixed(3)}">${blossom(x + (s.flat ? t : w), y + (s.flat ? w : t), 3.8 + rnd() * 1.6)}</g>`; }
       came = B.atPost[at].find(e => side[e] === HEDGE && e !== came); at = B.sides[came].posts[0] === at ? B.sides[came].posts[1] : B.sides[came].posts[0]; k++;
-    } while (came !== start && k < B.posts);
+    } while (came !== start && k < posts);
     return o;
   }
   // closes, meets in ms; beats: [{ line, at }].

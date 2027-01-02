@@ -6,7 +6,8 @@ import { HEDGE, OPEN } from './board.js';
 export function breaches(B, f, marks) {
   const out = [];
   const deg = new Uint8Array(B.posts);
-  B.atPost.forEach((es, p) => {
+  B.onPosts.forEach(p => {
+    const es = B.atPost[p];
     deg[p] = es.filter(e => f.side[e] === HEDGE).length;
     const left = es.filter(e => marks.sides[e] !== OPEN).length;
     if (deg[p] > 2) out.push({ kind: 'post-crowded', post: p });
@@ -24,7 +25,7 @@ export function breaches(B, f, marks) {
         for (const q of B.sides[e].posts) if (!met[q]) { met[q] = 1; ring.push(q); }
       }
     }
-    if (closed && ring.length < B.posts) rings.push([...sides]);
+    if (closed && ring.length < B.onPosts.length) rings.push([...sides]);
   }
   if (rings.length === 1) out.push({ kind: 'ring-short', sides: rings[0] });
   if (rings.length > 1) out.push({ kind: 'rings', count: rings.length, sides: rings.sort((a, b) => b.length - a.length).slice(1).flat() });

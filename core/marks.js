@@ -35,7 +35,7 @@ function choose(B, view, doubt) {
 }
 // One loop, and every post on it.
 function closed(B, sides) {
-  let post = 0, came = -1, n = 0;
-  do { const on = B.atPost[post].filter(e => sides[e] === HEDGE); if (on.length !== 2) return false; came = on[0] === came ? on[1] : on[0]; post = B.sides[came].posts.find(p => p !== post); n++; } while (post && n <= B.posts);
-  return n === B.posts;
+  const first = B.onPosts[0], all = B.onPosts.length; let post = first, came = -1, n = 0;
+  do { const on = B.atPost[post].filter(e => sides[e] === HEDGE); if (on.length !== 2) return false; came = on[0] === came ? on[1] : on[0]; post = B.sides[came].posts.find(p => p !== post); n++; } while (post !== first && n <= all);
+  return n === all;
 }

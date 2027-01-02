@@ -43,7 +43,7 @@ export function looks(B, f, i) {
     for (;;) {
       const e = dr ? B.sideAbove(dr > 0 ? y + 1 : y, x) : B.sideLeft(y, dc > 0 ? x + 1 : x), stop = (end, person = -1) => ({ dir: [dc, dr], far, sure, end, person });
       if (f.side[e] === HEDGE) return stop('hedge');
-      if (y + dr < 0 || x + dc < 0 || y + dr >= B.R || x + dc >= B.C) return stop('edge');
+      if (B.gone(y + dr, x + dc)) return stop('edge');
       if ((free || f.marks.sides[e] === OPEN) && sure === far) sure++;
       far++; y += dr; x += dc;
       const p = B.personAt[B.square(y, x)]; if (p >= 0) return stop('person', p);

@@ -148,7 +148,7 @@ async function garden(id) {
 
   // Beside the garden: a row of three names, and the text of one of them below. The rules stand open at first; what is opened or shut by hand stays so while one is here.
   // Where there is no such column (`--column`), Help opens the same three in a sheet over the garden. A rule that is new is shown in a sheet before the garden is played, on every screen.
-  const kinds = ['base', ...(numbers ? ['number'] : []), ...(count('x') ? ['loner'] : []), ...(B.roses.length ? ['rose'] : []), ...(starers ? ['starer'] : [])], met = store.get('met', []), fresh = kinds.filter(k => !met.includes(k));
+  const kinds = ['base', ...(numbers ? ['number'] : []), ...(count('x') ? ['loner'] : []), ...(B.roses.length ? ['rose'] : []), ...(starers ? ['starer'] : []), ...(B.rows.some(l => l.includes('_')) ? ['outline'] : [])], met = store.get('met', []), fresh = kinds.filter(k => !met.includes(k));
   const column = () => getComputedStyle(page).getPropertyValue('--column').trim() === '1', known = () => store.set('met', [...new Set([...store.get('met', []), ...kinds])]);
   const TOPICS = [['ruled', 'Rules', () => [rules(B)]], ['how', 'Controls', () => { const [m, t] = ['mouse', 'touch'].map(k => html(`<div class="for-${k}"></div>`)); m.append(controls('mouse'), html('<h3>Keyboard</h3>'), keyboard()); t.append(controls('touch')); return [m, t]; }],
     ...hintsFor(level).length ? [['hints', 'Hints', () => [html('<p>Techniques for this garden, the easiest first.</p>'), hints(level)]]] : []];
