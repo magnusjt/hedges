@@ -9,7 +9,7 @@ export const PLACES = [
   'one-after-another', 'bench-by-the-roses', 'window-seats', 'right-across-the-lawn', 'two-long-tables', 'quadrille-in-sixes', 'corner-card-tables', 'all-across-the-lawn', 'longways-for-many', 'plates-to-pass',
   'trial-first-twos', 'trial-corners', 'trial-ten-guests', 'trial-threes', 'trial-one-three', 'trial-winding', 'trial-turned',
   'trial-hall', 'trial-side-rooms', 'trial-spiral', 'trial-crooked', 'trial-full-house', 'trial-one-rose',
-  'trial-across', 'trial-two-stares', 'trial-one-long-look', 'trial-whole-party', 'trial-long-way', 'trial-starer-rose', 'trial-everybody', 'trial-out-of-step', 'trial-rose-middle', 'trial-long-rows', 'trial-woodbine', 'trial-magnolia',
+  'trial-across', 'trial-two-stares', 'trial-one-long-look', 'trial-whole-party', 'trial-long-way', 'trial-starer-rose', 'trial-everybody', 'trial-out-of-step', 'trial-rose-middle', 'trial-long-rows', 'trial-woodbine', 'trial-magnolia', 'trial-privet', 'trial-bryony',
 ];
 const SIGNS = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';                       // without I, L, O and U, which are misread
 // Two characters at the end. 1021 is a prime below 32 x 32: any one wrong character and any two neighbours that have changed places are caught.

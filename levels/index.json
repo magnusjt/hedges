@@ -56,6 +56,7 @@
  {"id":"trial-long-way","title":"The bottom of the garden","difficulty":5,"techniques":["corner","partner","number","numedge","rose","stare","exit","opposite"]},
  {"id":"trial-long-rows","title":"The topiary","difficulty":6,"techniques":["partner","number","numedge","fournum","rose","stare","exit","opposite"]},
  {"id":"trial-magnolia","title":"One at a time","difficulty":6,"techniques":["partner","number","square","stare","exit","rim","opposite","ahead"]},
+ {"id":"trial-privet","title":"A breath of fresh air","difficulty":6,"techniques":["partner","square","edge","stare","exit","cross","cut","opposite","ahead"]},
  {"id":"trial-crooked","title":"The crooked garden","difficulty":7,"techniques":["partner","number","numedge","square","four","rose","exit","opposite","beside"]},
  {"id":"trial-one-rose","title":"The centrepiece","difficulty":7,"techniques":["partner","number","numedge","square","four","fournum","rose","exit","cross","rim","opposite","beside"]},
  {"id":"trial-one-long-look","title":"Across a crowded room","difficulty":7,"techniques":["partner","number","numedge","stare","exit","opposite"]},

@@ -12,7 +12,7 @@ export const rulesText = B => [
   ...has(B, 'n') ? [`A guest with a number sees exactly that many guests${has(B, 'x') ? ', and no loners' : ''}.`] : [],
   ...has(B, 'x') ? ['Loners see no one.'] : [],
   ...has(B, 'r') ? ['Every rose lies between at least one pair of guests who see each other along its row or column. Roses do not block the view.'] : [],
-  ...has(B, 's') ? ['A starer (eyes on the hat) is a guest who sees exactly one other guest. No one else, guest or loner, can see across the line between those two.'] : [],
+  ...has(B, 's') ? [`A starer (eyes on the hat) is a guest who sees exactly one other guest. No one else${has(B, 'x') ? ', guest or loner,' : ''} can see across the line between those two.`] : [],
 ];
 export const CONTROLS = ['Click between two posts to draw or remove hedge. Drag to draw more.', 'Right-click between two posts to mark that there is no hedge.', 'Drag from one guest to another to mark that they see each other.', 'Choose a colour, then click squares or drag over them. The same colour again removes it. The colours in the second row are for drafts and mean whatever you like.', 'Hover the mouse over a guest to see how far they see.'];
 export const TOUCH = ['Tap between two posts to draw or remove hedge. Drag to draw more.', 'Hold between two posts to mark that there is no hedge.', 'Drag from one guest to another to mark that they see each other.', 'Choose a colour, then tap squares or drag over them. The same colour again removes it. The colours in the second row are for drafts and mean whatever you like.', 'Hold your finger on a guest to see how far they see.'];
