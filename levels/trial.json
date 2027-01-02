@@ -1,3 +1,4 @@
 [
- {"id":"trial-bryony","title":"The first dance","difficulty":6,"techniques":["partner","number","square","rose","stare","exit","rim","opposite","ahead"]}
+ {"id":"trial-bryony","title":"The first dance","difficulty":6,"techniques":["partner","number","square","rose","stare","exit","rim","opposite","ahead"]},
+ {"id":"trial-tansy","title":"Crumbs on the tablecloth","difficulty":5,"techniques":["partner","number","square","edge","four","exit","cross","rim","opposite"]}
 ]
